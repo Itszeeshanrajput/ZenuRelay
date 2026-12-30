@@ -1,1 +1,31 @@
-Name: release pipeline. On push to main, run a job on ubuntu-latest that checks out the code and publishes the flasher to GitHub Pages.
+name: Release pipeline
+on:
+ push:
+ branches: [main]
+ paths:
+ - ".assets/**"
+ - "version.json"
+ - "docs/**"
+ - ".github/workflows/release.yml"
+ workflow_dispatch:
+permissions:
+ contents: write
+ pages: write
+ id-token: write
+concurrency:
+ group: release-pipeline
+ cancel-in-progress: false
+jobs:
+ release:
+ runs-on: ubuntu-latest
+ environment:
+ name: github-pages
+ url: ${{ steps.deployment.outputs.page_url }}
+ steps:
+ - uses: actions/checkout@v4
+ - name: Materialize assets and sync manifest
+ run: |
+ set -euo pipefail
+ VER=$(jq -r .version version.json)
+ NAME=$(jq -r .name version.json)
+ MERGED="docs/flasher/${NAME}-${VER}-merged.bin"

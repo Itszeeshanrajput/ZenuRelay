@@ -29,7 +29,7 @@
 ## v1.6.2 mein kya theek hua
 - Video/buffering ke baad phone khamosh ho to firmware ab usay
   "internet dead" nahi samajhta: board ka net+DNS theek ho to koi
-  lease repair / switch nahi hoga (v1.6.1 ka Nayatel<->H#419
+  lease repair / switch nahi hoga (v1.6.1 ka UplinkA<->UplinkB
   ping-pong isi wajah se tha). Asli dead internet par 3 confirm
   probes ke baad khud dusri saved WiFi par shift hoga.
 - Heap headroom ~23KB zyada (portal buffers shared), success/

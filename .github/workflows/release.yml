@@ -1,0 +1,1 @@
+Name: release pipeline. On push to main, run a job on ubuntu-latest that checks out the code and publishes the flasher to GitHub Pages.

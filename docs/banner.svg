@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#123a5f"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <g fill="none" stroke="url(#acc)" stroke-width="10" stroke-linecap="round">
+    <path d="M120 210a110 110 0 0 1 160 0"/>
+    <path d="M145 238a72 72 0 0 1 110 0"/>
+    <path d="M170 264a38 38 0 0 1 60 0"/>
+  </g>
+  <circle cx="200" cy="282" r="11" fill="#34d399"/>
+  <text x="340" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#f8fafc">ZenuRelay</text>
+  <text x="344" y="205" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34" fill="#bae6fd">Multi-uplink Wi-Fi repeater for ESP32</text>
+  <text x="344" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#94a3b8">Auto best-internet failover · CSA switch · Web flasher · OTA</text>
+</svg>

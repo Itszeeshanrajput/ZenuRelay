@@ -1,0 +1,113 @@
+# ESP32-2432S028 repeater v1.3.0 — ESP-IDF v6.1.1 exact
+# Board truth: ESP32-D0WD-V3, 4MB flash, NO PSRAM, display unused.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# Flash pinned: DIO 40MHz (CYD flash chips are not reliably QIO/80M)
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+CONFIG_XTAL_FREQ_40=y
+CONFIG_ESP32_XTAL_FREQ_40=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# CPU / compiler: full speed, perf optimisation
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_COMPILER_WARN_WRITE_STRINGS=y
+# No Bluetooth, no PSRAM assumption
+CONFIG_BT_ENABLED=n
+CONFIG_ESP32_SPIRAM_SUPPORT=n
+CONFIG_SPIRAM=n
+# Power management OFF (24/7 repeater; PM sleep breaks forwarding/latency)
+CONFIG_PM_ENABLE=n
+CONFIG_ESP_WIFI_STA_DISCONNECTED_PM_ENABLE=n
+# WiFi performance + reliability (buffers sane for no-PSRAM)
+CONFIG_ESP_WIFI_WPA3_COMPATIBLE_SUPPORT=n
+CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
+# v1.6.5: static RX 12->16 (= RX_BA_WIN; Kconfig wants static >= BA win,
+# 12<16 mismatch starved aggregation). Heap-funded by NAT 512->256.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16
+# v1.6.5: dynamic 28/28->24/24 cap. Peak burst allocation is what
+# collapses heap_min (~24KB logged); lower cap = drops at driver queue
+# instead of heap exhaustion. Static RX raised above compensates.
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=24
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=24
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=y
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=y
+# v1.5.1: BA restored 12->16 (v1.3.0 cut capped aggregate depth)
+CONFIG_ESP_WIFI_TX_BA_WIN=16
+CONFIG_ESP_WIFI_RX_BA_WIN=16
+CONFIG_ESP_WIFI_IRAM_OPT=y
+# v1.6.5: extra WiFi IRAM opt (~5KB; IRAM headroom verified 31,261B
+# free in v1.6.4 size report; DIO-40 flash refill is slow)
+CONFIG_ESP_WIFI_EXTRA_IRAM_OPT=y
+CONFIG_ESP_WIFI_RX_IRAM_OPT=y
+CONFIG_ESP_WIFI_NVS_ENABLED=n
+CONFIG_ESP_WIFI_SOFTAP_SAE_SUPPORT=y
+# Bandwidth is runtime auto-HT40 (config ht20_only: 0=auto, 1=force HT20);
+# no Kconfig symbol for it. A-MSDU TX cannot be enabled here: it depends
+# on ESP_WIFI_CACHE_TX_BUFFER_NUM>=2, which depends on PSRAM WiFi alloc
+# (this board has none) — symbol would be silently dropped, so omitted.
+# WMM/QoS: no Kconfig/API switch in IDF; driver WMM is on for 802.11n
+# and no TOS/DSCP remarking is done anywhere in firmware.
+# lwIP NAT forwarding; PCB counts trimmed for heap (listening2/udp8/raw4)
+CONFIG_LWIP_IP_FORWARD=y
+CONFIG_LWIP_IPV4_NAPT=y
+# v1.6.2: portmap API unused anywhere in firmware; off frees ~512B heap
+CONFIG_LWIP_IPV4_NAPT_PORTMAP=n
+CONFIG_LWIP_MAX_SOCKETS=16
+CONFIG_LWIP_MAX_LISTENING_TCP=2
+CONFIG_LWIP_MAX_UDP_PCBS=8
+CONFIG_LWIP_MAX_RAW_PCBS=4
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096
+# v1.6.5: tcpip mailbox 32->48 (forwarding bursts queue here; each slot
+# is a pointer, ~64B total) + L2->L3 copy so RX buffers are not pinned
+# during TX retries (martin-ger requires it; was off)
+CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=48
+CONFIG_LWIP_L2_TO_L3_COPY=y
+# v1.6.5: IPv6 off. Board is IPv4-only by design (portal/DNS/NAT all
+# ip4; IPV6_FORWARD was already off so clients never got v6 via us).
+# Frees ND6/MLD heap+timers. LWIP_STATS stays ON deliberately:
+# ip_napt_get_stats (nat_active diag + client-path proof) is gated by it.
+CONFIG_LWIP_IPV6=n
+# v1.6.5: mDNS off WiFi core0 -> core1 with tcpip
+CONFIG_MDNS_TASK_AFFINITY_CPU1=y
+CONFIG_LWIP_TCP_MSS=1460
+# Local sockets only (portal/OTA/probes): forwarded client TCP is
+# end-to-end and unaffected. 8K->16K helps portal/OTA on weak uplink.
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+# NAT timeouts: no Kconfig in IDF v6.1.1 lwIP; overridden in
+# main/CMakeLists.txt compile definitions (UDP 120s, ICMP 60s,
+# v1.5.0) so idle calls/games survive. Table stays 512.
+CONFIG_LWIP_UDP_RECVMBOX_SIZE=12
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=12
+CONFIG_LWIP_STATS=y
+# v1.6.0 fast failover: DHCP ARP conflict check costs 1-2s on EVERY
+# lease/switch. Router offering the IP is authoritative for its pool;
+# disabling saves 1-2s per failover (FAST-FAILOVER-RESEARCH s5).
+CONFIG_LWIP_DHCP_DOES_NOT_CHECK_OFFERED_IP=y
+# Watchdogs + brownout stay ON
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=15
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_BROWNOUT_DET=y
+CONFIG_ESP_BROWNOUT_DET_LVL_SEL_7=y
+# OTA rollback
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_APP_ROLLBACK_ENABLE=y
+# Coredump to flash (dead CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF removed:
+# it is select-only in v6.1.1 and was silently ignored)
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+# HTTP server headroom
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=256
+CONFIG_CJSON_NESTING_LIMIT=32
+# Logs: info, timestamps
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_TIMESTAMP_SOURCE_RTOS=y
+CONFIG_ESP_WIFI_REMOTE_ENABLED=n
+
+# v1.3.0 deep-research tuning: NAT forwarding on core1 (WiFi core0), lwIP IRAM
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU1=y
+CONFIG_LWIP_IRAM_OPTIMIZATION=y

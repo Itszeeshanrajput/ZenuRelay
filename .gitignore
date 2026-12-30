@@ -1,0 +1,7 @@
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+*.pyc
+__pycache__/
+.DS_Store

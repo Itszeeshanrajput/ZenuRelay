@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repeater</title>
+<style>:root{--bg:#0b0e13;--card:#141922;--line:#242d3a;--txt:#eef2f7;--mut:#93a1b3;--acc:#3b82f6;--ok:#34c759;--warn:#e8a13a;--bad:#f25555}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 10px}
+h1{font-size:19px;margin:0;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}.ver{color:var(--mut);font-size:13px;margin-top:2px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(612px,calc(100% - 20px));display:flex;gap:4px;background:rgba(20,25,34,.96);border:1px solid var(--line);border-radius:16px;padding:5px;z-index:9;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+nav button{flex:1;min-height:48px;background:transparent;color:var(--mut);border:0;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.mut{color:var(--mut)}.big{font-size:20px;font-weight:700}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#1e2735;color:var(--mut)}
+.badge.ok{background:#12351c;color:var(--ok)}.badge.warn{background:#3a2d08;color:var(--warn)}.badge.bad{background:#3d1114;color:var(--bad)}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+button.ghost{background:#1e2735;color:var(--txt);border:1px solid var(--line);border-radius:11px;min-height:44px;padding:0 14px;font-size:14px;cursor:pointer}
+button.ghost.small{min-height:36px;padding:0 12px;font-size:13px}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad);border-radius:11px;min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:wait}
+button.busy{opacity:.75}button.busy::after{content:" …"}
+button.done{outline:2px solid var(--ok);outline-offset:1px}button.err{outline:2px solid var(--bad);outline-offset:1px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select{width:100%;min-height:48px;background:#0b0e13;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:0 12px;margin:5px 0 12px;font-size:16px}
+label{font-size:13px;color:var(--mut)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{flex:1}
+.hidden{display:none!important}.banner{border-radius:12px;padding:12px 14px;margin:10px 0;background:#3a2d08;color:#f0c75e;font-size:15px}
+.banner.ok{background:#12351c;color:#7ee787}.banner.bad{background:#3d1114;color:#ffa198}
+#banner,#staleBar{position:sticky;top:8px;z-index:8}
+progress{width:100%;height:18px}small{color:var(--mut)}bdi{unicode-bidi:isolate}
+input.bad{border-color:var(--bad);outline:1px solid var(--bad)}
+.ferr{color:var(--bad);font-size:13px;margin:-8px 0 10px}
+.pwwrap{display:flex;gap:6px;align-items:flex-start}.pwwrap input{flex:1;min-width:0}.pwbtn{min-height:48px;margin:5px 0 12px;white-space:nowrap}
+.stale{opacity:.55;filter:grayscale(.4)}
+details.card{padding:0}details.card>summary{list-style:none;cursor:pointer;padding:16px;font-size:16px;font-weight:600;min-height:52px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";float:inline-end;color:var(--mut);font-size:20px}
+details.card[open]>summary::after{content:"–"}
+details .inner{padding:0 16px 16px}details h4{margin:18px 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+details h4:first-child{margin-top:2px}
+.hero{text-align:center;padding:22px 16px}.hero .why{font-size:16px;line-height:1.45;margin:12px 0 4px}
+.heroStats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.heroStat{background:#0b0e13;border:1px solid var(--line);border-radius:14px;padding:12px 6px;min-width:0}
+.heroStat .v{font-size:40px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.heroStat .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.unit{font-size:15px;color:var(--mut);font-weight:600}.trend{font-size:18px;font-weight:700}
+.restartLine{font-size:13px;color:var(--mut);margin-top:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gauge{height:10px;background:#1e2735;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.gauge>div{height:100%;width:0;border-radius:99px;background:var(--ok);transition:width .6s}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mcell{background:#0b0e13;border:1px solid var(--line);border-radius:12px;padding:10px}
+.mcell .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.mcell .k{font-size:12px;color:var(--mut)}
+canvas.graph{width:100%;height:130px;display:block;background:#0b0e13;border:1px solid var(--line);border-radius:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+#qrCanvas{display:block;margin:8px auto;background:#fff;border-radius:8px;max-width:100%}
+#diagMsg{margin-top:8px;min-height:20px;font-size:14px;overflow-wrap:anywhere}
+.logBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.upStats{color:var(--mut);font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.upWhy{font-size:14px;margin-top:3px;line-height:1.4}
+.nextCheck{margin-top:10px;font-size:14px}
+@media(max-width:560px){.heroStat .v{font-size:32px}.item{flex-direction:column;align-items:stretch}.item .btns{width:100%}.item .btns button{min-height:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1 id="title">WiFi Repeater</h1><div class="ver">v<span id="ver">1.6.5</span> · <span id="conn" class="mut"></span></div></div>
+<button class="ghost" id="langBtn" onclick="toggleLang()">اردو</button>
+</header>
+<div id="banner" class="banner hidden"></div>
+<div id="staleBar" class="banner bad hidden" role="alert"></div>
+<section id="view-connecting" class="hidden">
+<div class="card">
+<h3 data-i="connecting"></h3>
+<p class="mut" id="connectMsg">…</p>
+<button class="act" onclick="bootRetry(this)" data-i="retry"></button>
+</div>
+</section>
+<section id="view-login" class="hidden">
+<div class="card">
+<h3 data-i="login"></h3>
+<label data-i="admin_pw"></label>
+<div class="pwwrap"><input type="password" id="loginPw" autocomplete="current-password"><button class="ghost pwbtn" onclick="togglePw('loginPw',this)" data-i="show"></button></div>
+<button class="act" id="loginBtn" style="width:100%" onclick="doLogin(this)" data-i="login"></button>
+<p><small data-i="login_hint"></small></p>
+</div>
+</section>
+<section id="view-setup" class="hidden">
+<div class="card">
+<h3 data-i="setup_title"></h3>
+<p class="mut" data-i="setup_screen_off"></p>
+<p><b>1.</b> <span data-i="setup_step1"></span></p>
+<button class="ghost" id="setupScanBtn" onclick="setupScan()" data-i="scan"></button><span id="setupScanAge" class="mut"></span>
+<div id="setupAps"></div>
+<label data-i="uplink_ssid"></label><input id="suSsid" maxlength="32" autocomplete="off"><div class="ferr" id="err-suSsid"></div>
+<label data-i="uplink_pw"></label><div class="pwwrap"><input id="suPw" type="password" maxlength="63"><button class="ghost pwbtn" onclick="togglePw('suPw',this)" data-i="show"></button></div><div class="ferr" id="err-suPw"></div>
+<p><b>2.</b> <span data-i="setup_step2"></span></p>
+<label data-i="ap_name"></label><input id="suAp" value="MyRepeater" maxlength="32"><div class="ferr" id="err-suAp"></div>
+<label data-i="ap_pw"></label><div class="pwwrap"><input id="suApPw" type="password" maxlength="63"><button class="ghost pwbtn" onclick="togglePw('suApPw',this)" data-i="show"></button></div><div class="ferr" id="err-suApPw"></div>
+<p><b>3.</b> <span data-i="setup_step3"></span></p>
+<label data-i="admin_pw"></label><div class="pwwrap"><input id="suAdmin" type="password" maxlength="63"><button class="ghost pwbtn" onclick="togglePw('suAdmin',this)" data-i="show"></button></div><div class="ferr" id="err-suAdmin"></div>
+<div id="setupArm" class="banner hidden"></div>
+<div id="setupErr" class="banner bad hidden"></div>
+<button class="act" id="setupBtn" style="width:100%" onclick="setupComplete(this)" data-i="finish"></button>
+<p><small data-i="setup_after"></small></p>
+</div>
+</section>
+<section id="view-main" class="hidden">
+<nav>
+<button data-tab="home" class="on" onclick="tab('home')" data-i="tab_home"></button>
+<button data-tab="wifi" onclick="tab('wifi')" data-i="tab_wifi"></button>
+<button data-tab="settings" onclick="tab('settings')" data-i="tab_settings"></button>
+</nav>
+<div id="tab-home">
+<div class="card hero" id="autoStrip">
+<span id="stHealth" class="badge">…</span>
+<div class="why" id="whyLine">—</div>
+<div class="mut"><span data-i="uplink"></span>: <bdi id="mUplink">—</bdi></div>
+<div class="heroStats">
+<div class="heroStat"><div class="k" data-i="signal"></div>
+<div class="v"><span id="mRssi">—</span><span class="unit"> dBm</span></div>
+<div><span class="trend" id="mTrend"></span> <span id="mWord" class="mut"></span></div></div>
+<div class="heroStat"><div class="k" data-i="traffic"></div>
+<div class="v" id="mMbps">—</div><div class="mut">Mbps</div></div>
+</div>
+<div class="mut" id="verdict" style="margin-top:10px"></div>
+<div class="restartLine" id="homeRestart">—</div>
+</div>
+<div class="card">
+<h3 data-i="saved_why_title"></h3>
+<div id="homeSaved"><p class="mut">—</p></div>
+<div class="mut nextCheck" id="nextCheckHome"></div>
+</div>
+<div class="card">
+<div class="row"><span data-i="internet"></span><span id="stNet">—</span></div>
+<div class="row"><span data-i="clients"></span><span id="stClients">—</span></div>
+<div class="row"><span data-i="uptime"></span><span id="stUptime">—</span></div>
+</div>
+</div>
+<div id="tab-wifi" class="hidden">
+<div class="card">
+<h3 data-i="saved"></h3>
+<div id="savedList"></div>
+<div class="mut nextCheck" id="nextCheckWifi"></div>
+<div class="btns" style="margin-top:10px"><button class="act" onclick="setAuto(this)" data-i="auto_mode"></button></div>
+<label data-i="sensitivity"></label>
+<select id="sens" onchange="saveSensitivity()">
+<option value="0" data-i="stable"></option>
+<option value="1" data-i="balanced"></option>
+<option value="2" data-i="fast"></option>
+</select>
+</div>
+<div class="card">
+<h3 data-i="available"></h3>
+<button class="ghost" id="scanBtn" onclick="doScan()" data-i="scan"></button>
+<span id="scanAge" class="mut"></span>
+<div id="scanList"></div>
+</div>
+<div class="card">
+<h3 data-i="my_wifi"></h3>
+<label data-i="ap_name"></label><input id="apSsid" maxlength="32" oninput="renderQr()">
+<label data-i="ap_pw_new"></label><div class="pwwrap"><input id="apPw" type="password" maxlength="63" placeholder="••••••••" oninput="renderQr()"><button class="ghost pwbtn" onclick="togglePw('apPw',this)" data-i="show"></button></div>
+<button class="act" onclick="saveAp(this)" data-i="save"></button>
+<p><small data-i="ap_warn"></small></p>
+</div>
+<details class="card"><summary data-i="add_hidden"></summary><div class="inner">
+<label data-i="uplink_ssid"></label><input id="addSsid">
+<label data-i="uplink_pw"></label><div class="pwwrap"><input id="addPw" type="password" maxlength="63"><button class="ghost pwbtn" onclick="togglePw('addPw',this)" data-i="show"></button></div>
+<label data-i="priority"></label><input id="addPriority" type="number" min="0" max="10" value="5">
+<label><input type="checkbox" id="addHidden" style="width:auto;min-height:0"> <span data-i="hidden_wifi"></span></label><br>
+<label><input type="checkbox" id="addMetered" style="width:auto;min-height:0"> <span data-i="metered"></span></label><br>
+<button class="act" onclick="addUplink(this)" data-i="add"></button>
+</div></details>
+<details class="card"><summary data-i="qr_join"></summary><div class="inner">
+<p class="mut" data-i="qr_hint"></p>
+<canvas id="qrCanvas" width="232" height="232"></canvas>
+<div id="qrNote" class="mut" style="text-align:center"></div>
+<label data-i="qr_pw_label"></label>
+<div class="pwwrap"><input id="qrPw" type="password" maxlength="63" oninput="renderQr()"><button class="ghost pwbtn" onclick="togglePw('qrPw',this)" data-i="show"></button></div>
+<p><small data-i="qr_pw_hint"></small></p>
+<div id="qrText" style="word-break:break-all" class="mut"></div>
+</div></details>
+<details class="card"><summary data-i="clients"></summary><div class="inner">
+<div id="clientList"></div>
+<h4 data-i="blocked"></h4><div id="blockedList"></div>
+</div></details>
+</div>
+<div id="tab-settings" class="hidden">
+<div class="card">
+<div class="row"><span data-i="version"></span><span id="sysVer">—</span></div>
+<div class="row"><span data-i="board"></span><span id="sysBoard" class="mut">—</span></div>
+<div class="btns" style="margin-top:12px">
+<button class="ghost" onclick="restart(this)" data-i="restart"></button>
+<button class="ghost" onclick="logout(this)" data-i="logout"></button>
+</div>
+</div>
+<details class="card" id="advanced" ontoggle="drawGraph()"><summary data-i="advanced"></summary><div class="inner">
+<p class="mut" data-i="advanced_hint"></p>
+<h4 data-i="placement_meter"></h4>
+<p class="mut" data-i="move_hint"></p>
+<div class="chips" id="whyChips"></div>
+<div class="gauge"><div id="mGauge"></div></div>
+<div class="mgrid">
+<div class="mcell"><div class="k" data-i="best_so_far"></div><div class="v" id="mBest">—</div>
+<button class="ghost small" style="margin-top:4px" onclick="resetBest(this)" data-i="reset_best"></button></div>
+<div class="mcell"><div class="k" data-i="weakest_client"></div><div class="v" id="mWeak">—</div><div class="k" id="mWeakNote"></div></div>
+<div class="mcell"><div class="k" data-i="link"></div><div class="v" id="mLink" style="font-size:16px">—</div></div>
+<div class="mcell"><div class="k" data-i="latency"></div><div class="v" id="mLat" style="font-size:16px">—</div></div>
+</div>
+<h4 data-i="traffic_graph"></h4>
+<canvas id="graph" class="graph" width="640" height="130"></canvas>
+<div class="legend"><span><span class="sw" style="background:#3b82f6"></span><span data-i="traffic"></span> <b id="gMbps">—</b></span>
+<span><span class="sw" style="background:#34c759"></span><span data-i="signal"></span> <b id="gRssi">—</b></span>
+<span data-i="graph_legend"></span></div>
+<h4 data-i="tab_status"></h4>
+<div class="row"><span data-i="uplink"></span><bdi id="stUplink">—</bdi></div>
+<div class="row"><span data-i="signal"></span><span><span class="big" id="stRssi">—</span> dBm <span id="stSignalWord" class="mut"></span></span></div>
+<div class="row"><span data-i="channel"></span><span id="stChan">—</span></div>
+<div class="row"><span data-i="latency"></span><span id="stLat">—</span></div>
+<div class="row"><span data-i="dns"></span><span id="stDns">—</span></div>
+<div class="row"><span data-i="portal_ip"></span><span id="stApIp">—</span></div>
+<div class="row"><span data-i="throughput"></span><span id="stThroughput">—</span></div>
+<div class="row"><span data-i="nat"></span><span id="stNat">—</span></div>
+<div class="row"><span data-i="diag_sta"></span><span id="stDiagSta">—</span></div>
+<div class="row"><span data-i="diag_offer"></span><span id="stDiagOffer">—</span></div>
+<div class="row"><span data-i="diag_lease"></span><span id="stDiagLease">—</span></div>
+<div class="row"><span data-i="last_switch"></span><span id="stSwitch" class="mut">—</span></div>
+<div class="row"><span data-i="placement"></span><span id="stPlace">—</span></div>
+<div class="row"><span data-i="heap"></span><span id="sysHeap">—</span></div>
+<div class="row"><span data-i="reset_reason"></span><span id="sysReset">—</span></div>
+<h4 data-i="antenna_test"></h4>
+<p class="mut" data-i="antenna_hint"></p>
+<button class="ghost" id="antBtn" onclick="antennaTest(this)" data-i="start_test"></button>
+<div id="antResult" style="margin-top:8px"></div>
+<h4 data-i="my_wifi"></h4>
+<label data-i="max_clients"></label>
+<select id="apMax"><option>2</option><option>4</option><option>6</option><option selected>8</option></select>
+<label><input type="checkbox" id="apHide" style="width:auto;min-height:0"> <span data-i="hide_ssid"></span></label><br>
+<label><input type="checkbox" id="apHt20" checked disabled style="width:auto;min-height:0"> <span data-i="ht20"></span></label><br>
+<label data-i="country"></label><input id="apCountry" maxlength="2">
+<label data-i="tx_power"></label><input id="apTx" type="number" min="0" max="20">
+<p><small data-i="adv_ap_note"></small></p>
+<h4 data-i="led"></h4>
+<select id="ledMode" onchange="saveLed()">
+<option value="0" data-i="led_on"></option>
+<option value="1" data-i="led_off"></option>
+<option value="2" data-i="led_bright"></option>
+</select>
+<p><small data-i="led_legend"></small></p>
+<h4 data-i="update"></h4>
+<input type="file" id="otaFile" accept=".bin">
+<progress id="otaProg" value="0" max="100" class="hidden"></progress>
+<button class="act" id="otaBtn" onclick="otaUpload(this)" data-i="upload"></button>
+<p><small data-i="ota_hint"></small></p>
+<h4 data-i="backup"></h4>
+<div class="btns">
+<button class="ghost" onclick="exportCfg(this)" data-i="export"></button>
+<button class="ghost" onclick="flashBtn(this,true);banner(t('working'),'');$('impFile').click()" data-i="import"></button>
+<input type="file" id="impFile" accept=".json" class="hidden" onchange="importCfg(this)">
+</div>
+<p><small data-i="backup_hint"></small></p>
+<h4 data-i="logs"></h4>
+<div id="logList" style="font-size:13px"></div>
+<div class="logBtns">
+<button class="ghost small" id="diagBtn" onclick="copyDiag(this)" data-i="copy_log"></button>
+<button class="ghost small hidden" id="diagDl" onclick="downloadDiag(this)" data-i="diag_download"></button>
+<button class="ghost small" onclick="loadLogs(this)" data-i="refresh"></button>
+<button class="ghost small" onclick="clearLogs(this)" data-i="clear_logs"></button>
+</div>
+<div id="diagMsg" role="status" aria-live="polite"></div>
+<p><small data-i="diag_hint"></small></p>
+<h4 data-i="admin_pw"></h4>
+<label data-i="admin_pw_new"></label><div class="pwwrap"><input id="newAdmin" type="password" maxlength="63"><button class="ghost pwbtn" onclick="togglePw('newAdmin',this)" data-i="show"></button></div>
+<button class="ghost" onclick="changeAdmin(this)" data-i="change_pw"></button>
+<div class="btns" style="margin-top:16px">
+<button class="ghost hidden" id="safeExitBtn" onclick="safeExit(this)" data-i="safe_exit"></button>
+<button class="danger" onclick="factoryReset(this)" data-i="factory"></button>
+</div>
+</div></details>
+</div>
+</section>
+</div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var lang=localStorage.getItem("lang")||"en";
+var csrf = "";
+var curTab = "home";
+var I = {
+en:{login:"Login",admin_pw:"Admin password",login_hint:"Only for this settings page — different from the WiFi password.",
+setup_title:"First setup",setup_screen_off:"Screen stays off by design — control everything here.",
+setup_step1:"Choose your home WiFi (the one with internet):",scan:"Scan WiFi",uplink_ssid:"WiFi name",uplink_pw:"WiFi password",
+setup_step2:"Create your repeater WiFi (your phone/laptop will join this):",ap_name:"Repeater WiFi name",ap_pw:"Repeater WiFi password (8+ characters)",
+setup_step3:"Set an admin password for this page (8+ characters):",finish:"Finish setup",
+setup_after:"After finishing, join your new repeater WiFi and open 192.168.8.1 again. Internet pauses about 1-3 seconds whenever the repeater switches WiFi by itself.",
+tab_status:"Status",tab_uplinks:"Uplinks",tab_mywifi:"My Wi-Fi",tab_clients:"Clients",tab_system:"System",
+health:"Health",uplink:"Connected WiFi",signal:"Signal",channel:"Channel",internet:"Internet",latency:"Latency (router / internet)",
+clients:"Connected devices",uptime:"Uptime",last_switch:"Last WiFi switch",placement:"Placement",
+antenna_test:"Antenna test",antenna_hint:"60s signal+ping measure. Keep board still; compare spots/angles, keep best.",
+start_test:"Start 60s test",saved:"Saved WiFi networks",auto_mode:"Auto (best WiFi)",sensitivity:"Auto-switch style",
+stable:"Stable (fewest switches)",balanced:"Balanced (recommended)",fast:"Fast (always fastest)",
+available:"Available WiFi",add_hidden:"Add WiFi manually / hidden",add:"Add",
+ap_pw_new:"New WiFi password (leave empty = keep current)",max_clients:"Max devices",hide_ssid:"Hide WiFi name",
+ht20:"HT20 permanent (stable mode, always on)",country:"Country code (01 = world-safe)",tx_power:"TX power dBm (0 = max legal for country, ~17 in PK - legal limit, not a fault)",
+save:"Save",ap_warn:"Changing name/password disconnects devices; they must join again.",
+qr_join:"Join by QR",qr_hint:"Point a phone camera at this code to join your repeater WiFi:",
+version:"Version",board:"Board",heap:"Free memory / largest block",reset_reason:"Last restart reason",
+led:"LED light",led_on:"On (dim)",led_off:"Off (faults still show)",led_bright:"Bright",
+led_legend:"Green = online. Amber blink = searching/no internet. Blue blink = setup. Red blink = fault. Cyan fast = updating, do not unplug.",
+update:"Firmware update (OTA)",upload:"Upload update",ota_hint:"Settings/saved WiFi kept. Bad new firmware auto-rolls back. Keep wire-flash zip as recovery.",
+backup:"Settings backup",export:"Export",import:"Import",backup_hint:"Export excludes passwords. After import, re-enter WiFi passwords if asked.",
+logs:"Fault & switch log",refresh:"Refresh",admin_pw_new:"New admin password",change_pw:"Change password",
+restart:"Restart",logout:"Logout",factory:"Factory reset",
+online:"Online",searching:"Searching…",no_internet:"WiFi connected, no internet",no_ip:"Connected, waiting for IP",
+captive_login_needed:"Upstream WiFi needs login (captive portal)",dns_failing:"DNS failing",setup:"Setup mode",safe_mode:"Safe mode",
+good:"good",ok:"ok",weak:"weak",very_weak:"very weak — move closer to router",
+place_good:"Good spot",place_far:"Too far from router — move closer",place_close:"Very close to router",
+use_now:"Use now",pin:"Pin",unpin:"Unpin",forget:"Forget",current:"current",pinned:"pinned",
+switch_warn:"Internet will pause about 1-3 seconds. Continue?",kick:"Kick",block:"Block",
+confirm_factory:"Erase EVERYTHING and return to setup? Type RESET to confirm.",
+confirm_restart:"Restart the repeater now?",saved_ok:"Saved.",error:"Something went wrong: ",
+reconnecting:"Reconnecting…",connected:"connected",testing:"Testing… keep board still",
+dns:"DNS (from router)",portal_ip:"Portal IP",throughput:"Traffic now",nat:"NAT sharing",
+diag_sta:"Diag: uplink IP / gateway",diag_offer:"Diag: gateway+DNS given to phones",diag_lease:"Diag: last phone lease",
+enabled:"enabled",disabled:"disabled",enable:"Enable",disable:"Disable",hidden_wifi:"Hidden WiFi",
+metered:"Metered / hotspot (avoid unless needed)",priority:"Priority 0-10 (higher preferred)",
+safe_exit:"Exit safe mode",clear_logs:"Clear log",current_pw_prompt:"Enter current admin password:",
+setup_expired:"Setup window closed. Press the BOOT button briefly on the board, then reload this page.",
+same_channel:"same channel",open_network:"Open",secured:"Secured",
+connecting:"Connecting to repeater…",retry:"Retry",scanning:"Scanning WiFi… please wait",
+scan_empty:"No WiFi found. Move closer to the router and scan again.",
+scan_timeout:"Scan timed out. Press Scan again.",
+hidden_network:"(hidden)",blocked:"Blocked devices",unblock:"Unblock",
+session_expired:"Session expired, login again.",
+setup_armed_left:"Setup is armed for {s} more seconds. Finish setup now.",
+setup_not_armed:"Setup not armed. Press the BOOT button briefly on the board, then finish setup. Your form is kept.",
+invalid_response:"Invalid response from repeater",request_timeout:"Request timed out",
+load_failed:"Could not load. ",ant_result:"Signal avg {r} dBm (min {mn}, max {mx}), ping avg {p} ms, loss {l}%",
+show:"Show",hide:"Hide",placement_meter:"Placement / antenna meter",
+move_hint:"Move or rotate the board slowly. Higher (closer to 0) is better; keep the best spot.",
+best_so_far:"Best so far (this session)",reset_best:"Reset best",
+weakest_client:"Weakest device signal",no_clients_yet:"no devices connected",
+link:"Link",traffic:"Traffic",traffic_graph:"Live traffic & signal",
+graph_legend:"last ~2 minutes",auto_why:"Using {s} — {w}",why_auto:"current uplink (auto)",
+score:"Score {n}/100",degraded:"weak / degraded",next_check:"next auto-check in {n}s",
+chan_advice:"Channel advice: {s}",verdict_power:"Weak power: use a strong 5V/2A adapter and short thick cable",verdict_far:"Move the board closer to the router / higher up",verdict_no_net:"No internet on the uplink right now",verdict_good:"All good",
+adv_crowded:"this channel is crowded — if you can, set the router to channel 1 or 11",
+adv_ok:"channel looks fine",adv_busy:"channel is busy — router channel 1 or 11 may help",
+stale:"Connection to repeater lost — showing old values from {n}s ago. Retrying…",
+working:"Working…",
+qr_pw_label:"WiFi password for QR (only if not already shown)",
+qr_pw_hint:"Typed here only to draw the QR in your browser. It is not sent or saved.",
+qr_no_pw:"Name only — phone will ask for the password. Type it above for one-tap join.",
+qr_with_pw:"Includes password — one-tap join.",qr_too_long:"Name/password too long for a QR code. Share them manually.",
+err_ssid_req:"WiFi name is required (1-32 characters).",
+err_pw_len:"WiFi password must be empty (open) or 8-63 characters.",
+err_ap_pw_len:"Repeater WiFi password must be 8-63 characters.",
+err_admin_len:"Admin password must be 8-63 characters.",
+err_login_pw:"Enter the admin password.",err_fix:"Please fix the highlighted fields.",
+e_wrong_pw:"Wrong password.",e_rate:"Too many tries — wait a little, then retry.",
+e_invalid:"Invalid value — check the fields and retry.",
+e_not_newer:"That file is not a newer repeater firmware.",
+e_busy:"Repeater is busy — wait a few seconds and retry.",
+e_safe:"Safe mode: press BOOT briefly on the board, then retry.",
+e_scan:"Scan failed — press Scan again.",e_server:"Repeater error — retry in a few seconds.",
+e_forbidden:"Not allowed right now — login again or press BOOT briefly.",
+rsn_boot:"started up",rsn_use_now:"you chose it (Use now)",rsn_rollback:"previous WiFi restored after a failed switch",
+rsn_failover:"previous WiFi failed, switched automatically",rsn_uplink_lost:"previous WiFi disappeared",
+rsn_internet_dead:"previous WiFi had no internet",rsn_connected_no_ip_30s:"previous WiFi gave no IP address",
+rsn_pin_retry:"retrying your pinned WiFi",rsn_retry_only_uplink:"only saved WiFi, retrying it",
+rsn_better_uplink:"a better WiFi was found",rsn_pin_return:"returned to your pinned WiFi",
+why_best:"best score right now",why_pinned:"pinned by you",why_manual:"chosen by you",
+why_only:"only saved WiFi",why_degraded:"current WiFi is weak — checking for a better one",
+why_searching:"searching for WiFi",why_weak_signal:"signal is weak",
+lg_switch:"WiFi switched",lg_uplink_fail:"WiFi failed",lg_scan_fail:"WiFi scan failed",
+lg_boot:"Started",lg_reboot:"Restarted",lg_ota:"Firmware update",lg_ota_fail:"Update failed (old firmware kept)",
+lg_safe_mode:"Safe mode",lg_brownout:"Weak power supply",
+lg_ping_pong:"WiFi flapping stopped",
+lg_setup:"Setup",lg_factory_reset:"Factory reset",lg_restart:"Restart requested",
+lg_recovery:"Recovery (BOOT button)",lg_login_lockout:"Login locked (too many tries)",
+lg_portal_restart:"Settings page restarted",
+lg_subnet_conflict:"Network address clash fixed",lg_client_blocked:"Blocked device turned away",
+lg_temp_pin:"Temporary choice ended, back to auto",lg_antenna_test:"Antenna test",
+diag_hint:"Copies the full diagnostic log — paste it to whoever is helping you.",
+diag_copying:"Getting log…",diag_copied:"✓ Log copied — now paste it where needed.",
+diag_copy_failed:"Copy failed on this browser — use Download log instead.",
+diag_fetch_failed:"Could not get the log: ",diag_download:"Download log",
+diag_empty:"Log was empty.",diag_login:"Log needs login first — login above, then tap Copy Log again.",
+cancelled:"Cancelled.",done_ok:"✓ Done.",picked:"Selected: ",
+best_reset:"Best reset — move the board to measure again.",
+confirm_forget:"Forget this WiFi? Its password will be removed.",
+ant_timeout:"Antenna test timed out — press Start again.",
+scan_found:"Scan done: {n} WiFi found.",
+adv_scan_first:"scan WiFi to check channel crowding",
+adv_no_uplink:"no uplink yet — channel follows the router",
+adv_ch_ok:"channel {c} is fine, crowding is low — no router change needed",
+adv_ch_crowded:"channel {c} is crowded — set the router to channel {b} for more speed",
+adv_ch_overlap:"router channel {c} overlaps neighbours — set the router to channel {b}",
+tab_home:"Home",tab_wifi:"Wi-Fi",tab_settings:"Settings",advanced:"Advanced",
+advanced_hint:"Only if you need it — daily use needs nothing here.",
+my_wifi:"My repeater Wi-Fi",copy_log:"Copy Log",
+saved_why_title:"Saved WiFi — why this one?",checking_now:"Auto-check due now…",
+live:"live",last_scan:"scan {n}s ago",last_known:"last known",not_seen:"not seen recently",
+latency_lbl:"latency",not_measured:"not measured yet",speed_seen:"speed seen",
+why_current_best:"In use — best score right now",why_current_pinned:"In use — pinned by you",
+why_current_only:"In use — only saved WiFi",
+why_current_wait:"In use for now — another WiFi scores higher, auto is waiting to avoid flapping",
+why_disabled:"Not chosen — turned off, auto will not use it",
+why_pinned_other:"Not chosen — {s} is pinned, so auto cannot switch",
+why_not_seen:"Not chosen — not seen in recent scans; auto will look again at the next check",
+why_metered_backup:"Not chosen — metered/hotspot, kept as backup",
+why_lower:"Not chosen — score {a} is lower than current {b}; current internet looks better",
+why_equal:"Not chosen — same score as current; staying put avoids a needless pause",
+why_better_wait:"Score is higher, but auto waits a bit to avoid flapping / interrupting you",
+why_better_soon:"Score is higher — auto should switch at the next check if it stays better",
+why_searching_wait:"Waiting — auto is searching and will try this",
+why_failed_often:"Not chosen — its internet failed often before",
+no_saved:"No saved WiFi yet",
+adv_ap_note:"These apply when you press Save on the Wi-Fi tab.",
+restart_line:"Last restart: {r} · up {u}",
+rr_power_on:"power on",rr_software:"software / update restart",rr_panic:"crash",
+rr_interrupt_watchdog:"watchdog restart",rr_task_watchdog:"watchdog restart",
+rr_watchdog:"watchdog restart",rr_brownout_weak_power:"weak power",
+rr_deep_sleep:"deep sleep",rr_unknown:"unknown",
+},
+ur:{login:"لاگ اِن",admin_pw:"ایڈمن پاس ورڈ",login_hint:"یہ پاس ورڈ صرف اس settings page کے لیے ہے۔ یہ WiFi پاس ورڈ سے الگ ہے۔",
+setup_title:"پہلی setup",setup_screen_off:"Screen جان بوجھ کر بند رہتی ہے — سارا control یہیں سے ہے۔",
+setup_step1:"اپنا گھر کا WiFi منتخب کریں (جس میں internet ہے):",scan:"WiFi تلاش کریں",uplink_ssid:"WiFi کا نام",uplink_pw:"WiFi پاس ورڈ",
+setup_step2:"اپنا repeater WiFi بنائیں (فون/لیپ ٹاپ اس سے جڑے گا):",ap_name:"Repeater WiFi کا نام",ap_pw:"Repeater WiFi پاس ورڈ (8+ حروف)",
+setup_step3:"اس page کے لیے ایڈمن پاس ورڈ رکھیں (8+ حروف):",finish:"Setup مکمل کریں",
+setup_after:"مکمل ہونے کے بعد نئے repeater WiFi سے جڑیں اور دوبارہ 192.168.8.1 کھولیں۔ جب repeater خود WiFi بدلے گا تو internet تقریباً 1-3 second رکے گا۔",
+tab_status:"حالت",tab_uplinks:"WiFi فہرست",tab_mywifi:"میرا Wi-Fi",tab_clients:"Devices",tab_system:"System",
+health:"صحت",uplink:"جڑا ہوا WiFi",signal:"Signal",channel:"Channel",internet:"Internet",latency:"Latency (router / internet)",
+clients:"جڑے ہوئے devices",uptime:"چلنے کا وقت",last_switch:"آخری WiFi تبدیلی",placement:"جگہ",
+antenna_test:"Antenna test",antenna_hint:"60 second signal اور ping ناپتا ہے۔ Board کو ہلائیں نہیں۔ مختلف جگہ/زاویے آزما کر بہترین رکھیں۔",
+start_test:"60s test شروع کریں",saved:"محفوظ WiFi",auto_mode:"Auto (بہترین WiFi)",sensitivity:"خودکار تبدیلی کا انداز",
+stable:"Stable (کم سے کم تبدیلی)",balanced:"Balanced (تجویز کردہ)",fast:"Fast (ہمیشہ تیز ترین)",
+available:"دستیاب WiFi",add_hidden:"WiFi خود شامل کریں / پوشیدہ",add:"شامل کریں",
+ap_pw_new:"نیا WiFi پاس ورڈ (خالی = موجودہ رہے)",max_clients:"زیادہ سے زیادہ devices",hide_ssid:"WiFi نام چھپائیں",
+ht20:"Stable mode HT20 (سست مگر مضبوط)",country:"ملک کا code (01 = محفوظ)",tx_power:"TX power dBm (0 = ملک کی قانونی حد، PK میں تقریباً 17 - یہ خرابی نہیں)",
+save:"محفوظ کریں",ap_warn:"نام/پاس ورڈ بدلنے سے devices کٹ جائیں گے؛ دوبارہ جڑنا ہوگا۔",
+qr_join:"QR سے جڑیں",qr_hint:"فون کا camera اس code پر رکھیں اور repeater WiFi سے جڑ جائیں:",
+version:"Version",board:"Board",heap:"خالی memory / سب سے بڑا حصہ",reset_reason:"آخری restart کی وجہ",
+led:"LED روشنی",led_on:"On (ہلکی)",led_off:"Off (خرابی پھر بھی دکھے گی)",led_bright:"تیز",
+led_legend:"سبز ثابت = online۔ زرد جھپک = تلاش / internet نہیں۔ نیلا جھپک = setup۔ سرخ جھپک = خرابی۔ Cyan تیز = update ہو رہا ہے، بجلی نہ نکالیں۔",
+update:"Firmware update (OTA)",upload:"Update بھیجیں",ota_hint:"Settings اور محفوظ WiFi برقرار رہیں گے۔ نیا firmware خراب ہو تو پرانا خود واپس آ جائے گا۔ Wire-flash zip recovery کے لیے رکھیں۔",
+backup:"Settings backup",export:"Export",import:"Import",backup_hint:"حفاظت کے لیے export میں پاس ورڈ شامل نہیں ہوتے۔ Import کے بعد ضرورت پڑے تو WiFi پاس ورڈ دوبارہ ڈالیں۔",
+logs:"خرابی اور تبدیلی کا record",refresh:"تازہ کریں",admin_pw_new:"نیا ایڈمن پاس ورڈ",change_pw:"پاس ورڈ بدلیں",
+restart:"Restart",logout:"Logout",factory:"Factory reset",
+online:"Online",searching:"تلاش جاری…",no_internet:"WiFi جڑا ہے، internet نہیں",no_ip:"جڑا ہے، IP کا انتظار",
+captive_login_needed:"اوپر والے WiFi کو login چاہیے",dns_failing:"DNS خراب",setup:"Setup mode",safe_mode:"Safe mode",
+good:"اچھا",ok:"ٹھیک",weak:"کمزور",very_weak:"بہت کمزور — router کے قریب کریں",
+place_good:"اچھی جگہ",place_far:"Router سے دور ہے — قریب کریں",place_close:"Router کے بہت قریب",
+use_now:"ابھی استعمال کریں",pin:"Pin",unpin:"Unpin",forget:"بھول جائیں",current:"موجودہ",pinned:"pinned",
+switch_warn:"Internet تقریباً 1-3 second رکے گا۔ جاری رکھیں؟",kick:"نکالیں",block:"Block",
+confirm_factory:"سب کچھ مٹا کر setup پر واپس جائیں؟ تصدیق کے لیے RESET لکھیں۔",
+confirm_restart:"Repeater ابھی restart کریں؟",saved_ok:"محفوظ ہو گیا۔",error:"کچھ خراب ہوا: ",
+reconnecting:"دوبارہ جڑ رہا ہے…",connected:"جڑا ہوا",testing:"Test جاری… board نہ ہلائیں",
+dns:"DNS (router سے)",portal_ip:"Portal IP",throughput:"موجودہ traffic",nat:"NAT sharing",
+diag_sta:"Diag: uplink IP / gateway",diag_offer:"Diag: phone کو gateway+DNS",diag_lease:"Diag: آخری phone lease",
+enabled:"چالو",disabled:"بند",enable:"چالو کریں",disable:"بند کریں",hidden_wifi:"پوشیدہ WiFi",
+metered:"Metered / hotspot (ضرورت پر ہی)",priority:"Priority 0-10 (زیادہ = پہلے)",
+safe_exit:"Safe mode ختم کریں",clear_logs:"Log صاف کریں",current_pw_prompt:"موجودہ ایڈمن پاس ورڈ لکھیں:",
+setup_expired:"Setup کا وقت ختم ہو گیا۔ Board پر BOOT button تھوڑا دبائیں، پھر یہ page دوبارہ کھولیں۔",
+same_channel:"وہی channel",open_network:"Open",secured:"Secured",
+connecting:"Repeater سے جڑ رہا ہے…",retry:"دوبارہ کوشش",scanning:"WiFi تلاش جاری ہے… انتظار کریں",
+scan_empty:"کوئی WiFi نہیں ملا۔ Router کے قریب کر کے دوبارہ تلاش کریں۔",
+scan_timeout:"Scan کا وقت ختم ہو گیا۔ دوبارہ Scan دبائیں۔",
+hidden_network:"(پوشیدہ)",blocked:"Block کیے گئے devices",unblock:"Unblock",
+session_expired:"Session ختم ہو گیا، دوبارہ login کریں۔",
+setup_armed_left:"Setup مزید {s} second کے لیے armed ہے۔ ابھی مکمل کریں۔",
+setup_not_armed:"Setup armed نہیں۔ Board پر BOOT button تھوڑا دبائیں، پھر setup مکمل کریں۔ آپ کا form محفوظ ہے۔",
+invalid_response:"Repeater سے غلط جواب آیا",request_timeout:"Request کا وقت ختم ہو گیا",
+load_failed:"Load نہیں ہوا۔ ",ant_result:"Signal اوسط {r} dBm (کم {mn}، زیادہ {mx})، ping اوسط {p} ms، loss {l}%",
+show:"دکھائیں",hide:"چھپائیں",placement_meter:"جگہ / antenna meter",
+move_hint:"Board کو آہستہ حرکت دیں یا گھمائیں۔ زیادہ (0 کے قریب) بہتر ہے؛ بہترین جگہ رکھیں۔",
+best_so_far:"اب تک بہترین (اس session میں)",reset_best:"بہترین reset کریں",
+weakest_client:"سب سے کمزور device کا signal",no_clients_yet:"کوئی device جڑا نہیں",
+link:"Link",traffic:"Traffic",traffic_graph:"Live traffic اور signal",
+graph_legend:"پچھلے تقریباً 2 minute",auto_why:"{s} استعمال ہو رہا ہے — {w}",why_auto:"موجودہ WiFi (auto)",
+score:"Score {n}/100",degraded:"کمزور / خراب حالت",next_check:"اگلی خودکار جانچ {n} second میں",
+chan_advice:"Channel مشورہ: {s}",verdict_power:"بجلی کمزور ہے: مضبوط 5V/2A adapter اور چھوٹی موٹی cable لگائیں",verdict_far:"Board کو router کے قریب / اونچا رکھیں",verdict_no_net:"ابھی uplink پر internet نہیں ہے",verdict_good:"سب ٹھیک ہے",
+adv_crowded:"یہ channel بھیڑ والا ہے — ہو سکے تو router کو channel 1 یا 11 پر رکھیں",
+adv_ok:"channel ٹھیک لگ رہا ہے",adv_busy:"channel مصروف ہے — router channel 1 یا 11 مدد کر سکتا ہے",
+stale:"Repeater سے رابطہ ٹوٹ گیا — {n} second پرانی values دکھ رہی ہیں۔ دوبارہ کوشش جاری ہے…",
+working:"کام جاری ہے…",
+qr_pw_label:"QR کے لیے WiFi پاس ورڈ (اگر پہلے سے شامل نہ ہو)",
+qr_pw_hint:"یہ صرف آپ کے browser میں QR بنانے کے لیے ہے۔ نہ بھیجا جاتا ہے نہ محفوظ ہوتا ہے۔",
+qr_no_pw:"صرف نام ہے — فون پاس ورڈ مانگے گا۔ ایک tap join کے لیے اوپر پاس ورڈ لکھیں۔",
+qr_with_pw:"پاس ورڈ شامل ہے — ایک tap سے جڑ جائیں گے۔",qr_too_long:"نام/پاس ورڈ QR کے لیے بہت لمبا ہے۔ خود بتا دیں۔",
+err_ssid_req:"WiFi نام ضروری ہے (1-32 حروف)۔",
+err_pw_len:"WiFi پاس ورڈ خالی (open) یا 8-63 حروف ہو۔",
+err_ap_pw_len:"Repeater WiFi پاس ورڈ 8-63 حروف ہو۔",
+err_admin_len:"ایڈمن پاس ورڈ 8-63 حروف ہو۔",
+err_login_pw:"ایڈمن پاس ورڈ لکھیں۔",err_fix:"براہ کرم نشان زدہ خانے درست کریں۔",
+e_wrong_pw:"غلط پاس ورڈ۔",e_rate:"بہت زیادہ کوششیں — تھوڑا انتظار کر کے دوبارہ کوشش کریں۔",
+e_invalid:"غلط value — خانے جانچ کر دوبارہ کوشش کریں۔",
+e_not_newer:"یہ file نیا repeater firmware نہیں ہے۔",
+e_busy:"Repeater مصروف ہے — چند second بعد دوبارہ کوشش کریں۔",
+e_safe:"Safe mode: board پر BOOT تھوڑا دبائیں، پھر دوبارہ کوشش کریں۔",
+e_scan:"Scan ناکام — دوبارہ Scan دبائیں۔",e_server:"Repeater میں خرابی — چند second بعد دوبارہ کوشش کریں۔",
+e_forbidden:"ابھی اجازت نہیں — دوبارہ login کریں یا BOOT تھوڑا دبائیں۔",
+rsn_boot:"شروع ہوا",rsn_use_now:"آپ نے منتخب کیا (Use now)",rsn_rollback:"ناکام تبدیلی کے بعد پرانا WiFi واپس آیا",
+rsn_failover:"پرانا WiFi ناکام ہوا، خودکار تبدیلی ہوئی",rsn_uplink_lost:"پرانا WiFi غائب ہو گیا",
+rsn_internet_dead:"پرانے WiFi میں internet نہیں تھا",rsn_connected_no_ip_30s:"پرانے WiFi نے IP نہیں دیا",
+rsn_pin_retry:"آپ کے pinned WiFi کی دوبارہ کوشش",rsn_retry_only_uplink:"واحد محفوظ WiFi، دوبارہ کوشش",
+rsn_better_uplink:"بہتر WiFi مل گیا",rsn_pin_return:"آپ کے pinned WiFi پر واپسی",
+why_best:"اس وقت بہترین score",why_pinned:"آپ نے pin کیا ہے",why_manual:"آپ نے منتخب کیا",
+why_only:"واحد محفوظ WiFi",why_degraded:"موجودہ WiFi کمزور ہے — بہتر کی تلاش جاری ہے",
+why_searching:"WiFi کی تلاش جاری ہے",why_weak_signal:"signal کمزور ہے",
+lg_switch:"WiFi بدلا گیا",lg_uplink_fail:"WiFi ناکام ہوا",lg_scan_fail:"WiFi scan ناکام",
+lg_boot:"شروع ہوا",lg_reboot:"Restart ہوا",lg_ota:"Firmware update",lg_ota_fail:"Update ناکام (پرانا firmware برقرار)",
+lg_safe_mode:"Safe mode",lg_brownout:"بجلی کمزور",
+lg_ping_pong:"WiFi کی بار بار تبدیلی روکی گئی",
+lg_setup:"Setup",lg_factory_reset:"Factory reset",lg_restart:"Restart کی درخواست",
+lg_recovery:"Recovery (BOOT button)",lg_login_lockout:"Login بند (بہت کوششیں)",
+lg_portal_restart:"Settings page restart ہوا",
+lg_subnet_conflict:"Network address کا ٹکراؤ درست کیا گیا",lg_client_blocked:"Block device کو روکا گیا",
+lg_temp_pin:"عارضی انتخاب ختم، واپس auto",lg_antenna_test:"Antenna test",
+diag_hint:"مکمل diagnostic log کاپی کرتا ہے — مدد کرنے والے کو paste کر دیں۔",
+diag_copying:"لاگ لیا جا رہا ہے…",diag_copied:"✓ لاگ کاپی ہو گیا — اب جہاں چاہیے paste کر دیں۔",
+diag_copy_failed:"اس browser میں کاپی نہیں ہوا — Download log استعمال کریں۔",
+diag_fetch_failed:"لاگ نہیں مل سکا: ",diag_download:"لاگ download کریں",
+diag_empty:"لاگ خالی تھا۔",diag_login:"لاگ کے لیے پہلے login کریں، پھر دوبارہ Copy Log دبائیں۔",
+cancelled:"منسوخ کر دیا گیا۔",done_ok:"✓ ہو گیا۔",picked:"منتخب: ",
+best_reset:"بہترین reset ہو گیا — board حرکت دے کر دوبارہ ناپیں۔",
+confirm_forget:"یہ WiFi بھول جائیں؟ اس کا پاس ورڈ ختم ہو جائے گا۔",
+ant_timeout:"Antenna test کا وقت ختم ہو گیا — دوبارہ Start دبائیں۔",
+scan_found:"Scan مکمل: {n} WiFi ملے۔",
+adv_scan_first:"channel کی بھیڑ جانچنے کے لیے WiFi scan کریں",
+adv_no_uplink:"ابھی کوئی uplink نہیں — channel router کے مطابق ہے",
+adv_ch_ok:"channel {c} ٹھیک ہے، بھیڑ کم ہے — router بدلنے کی ضرورت نہیں",
+adv_ch_crowded:"channel {c} بھیڑ والا ہے — زیادہ speed کے لیے router کو channel {b} پر رکھیں",
+adv_ch_overlap:"router channel {c} پڑوسیوں سے ٹکراتا ہے — router کو channel {b} پر رکھیں",
+tab_home:"ہوم",tab_wifi:"Wi-Fi",tab_settings:"Settings",advanced:"Advanced",
+advanced_hint:"صرف ضرورت پر — روزمرہ استعمال کے لیے یہاں کچھ نہیں چاہیے۔",
+my_wifi:"میرا repeater Wi-Fi",copy_log:"لاگ کاپی کریں",
+saved_why_title:"محفوظ WiFi — یہی کیوں منتخب ہے؟",checking_now:"خودکار جانچ ابھی ہونی ہے…",
+live:"live",last_scan:"scan {n} second پہلے",last_known:"آخری معلوم",not_seen:"حال ہی میں نظر نہیں آیا",
+latency_lbl:"latency",not_measured:"ابھی ناپا نہیں گیا",speed_seen:"دیکھی گئی speed",
+why_current_best:"استعمال میں ہے — اس وقت بہترین score",
+why_current_pinned:"استعمال میں ہے — آپ نے pin کیا ہے",
+why_current_only:"استعمال میں ہے — واحد محفوظ WiFi",
+why_current_wait:"فی الحال استعمال میں ہے — دوسرے WiFi کا score زیادہ ہے، auto بار بار تبدیلی سے بچنے کے لیے انتظار کر رہا ہے",
+why_disabled:"منتخب نہیں — بند ہے، auto اسے استعمال نہیں کرے گا",
+why_pinned_other:"منتخب نہیں — {s} pinned ہے، اس لیے auto بدل نہیں سکتا",
+why_not_seen:"منتخب نہیں — حالیہ scan میں نظر نہیں آیا؛ اگلی جانچ پر auto پھر دیکھے گا",
+why_metered_backup:"منتخب نہیں — metered/hotspot ہے، backup کے طور پر رکھا ہے",
+why_lower:"منتخب نہیں — score {a} موجودہ {b} سے کم ہے؛ موجودہ internet بہتر لگ رہا ہے",
+why_equal:"منتخب نہیں — score موجودہ جتنا ہی ہے؛ نہ بدلنے سے بے وجہ رکاوٹ نہیں آتی",
+why_better_wait:"Score زیادہ ہے، مگر auto بار بار تبدیلی اور آپ کو روکنے سے بچنے کے لیے تھوڑا انتظار کر رہا ہے",
+why_better_soon:"Score زیادہ ہے — اگر بہتر رہا تو اگلی جانچ پر auto بدل دینا چاہیے",
+why_searching_wait:"انتظار — auto تلاش کر رہا ہے اور اسے آزمائے گا",
+why_failed_often:"منتخب نہیں — اس کا internet پہلے اکثر ناکام ہوا",
+no_saved:"ابھی کوئی محفوظ WiFi نہیں",
+adv_ap_note:"یہ Wi-Fi tab پر Save دبانے سے لاگو ہوں گے۔",
+restart_line:"آخری restart: {r} · چل رہا ہے {u}",
+rr_power_on:"بجلی آن ہونے پر",rr_software:"software / update restart",rr_panic:"crash",
+rr_interrupt_watchdog:"watchdog restart",rr_task_watchdog:"watchdog restart",
+rr_watchdog:"watchdog restart",rr_brownout_weak_power:"کمزور بجلی",
+rr_deep_sleep:"deep sleep",rr_unknown:"نامعلوم",
+
+}};
+function t(k){return (I[lang]&&I[lang][k])||I.en[k]||k;}
+function applyLang(){
+document.documentElement.lang = lang==="ur"?"ur":"en";
+document.documentElement.dir = lang==="ur"?"rtl":"ltr";
+$("langBtn").textContent = lang==="ur"?"English":"اردو";
+var els=document.querySelectorAll("[data-i]");
+for(var i=0;i<els.length;i++) els[i].textContent=t(els[i].getAttribute("data-i"));
+}
+function toggleLang(){flashBtn($("langBtn"),true);lang=lang==="ur"?"en":"ur";localStorage.setItem("lang",lang);applyLang();$("diagMsg").textContent="";if(lastStatus)updateMeter(lastStatus);renderSavedLists();tickNextCheck();renderQr();if(!$("view-main").classList.contains("hidden"))refresh();}
+function banner(msg,kind){
+var b=$("banner");
+if(!msg){b.className="banner hidden";return;}
+b.textContent=msg;b.className="banner "+(kind||"");
+}
+function togglePw(id,btn){
+var el=$(id);
+el.type=el.type==="password"?"text":"password";
+btn.textContent=t(el.type==="password"?"show":"hide");flashBtn(btn,true);
+}
+function setBusy(btn,on){
+if(!btn)return;
+btn.disabled=!!on;btn.classList.toggle("busy",!!on);
+btn.setAttribute("aria-busy",on?"true":"false");
+}
+function flashBtn(btn,ok){
+if(!btn||!btn.classList)return;
+btn.classList.remove("done","err");btn.classList.add(ok?"done":"err");
+setTimeout(function(){btn.classList.remove("done","err");},1600);
+}
+function wrapBusy(btn,promise){
+setBusy(btn,true);
+return promise.then(function(v){setBusy(btn,false);flashBtn(btn,true);return v;},
+function(e){setBusy(btn,false);flashBtn(btn,false);throw e;});
+}
+function okBanner(){banner(t("done_ok"),"ok");}
+function errText(e){
+var m=(e&&e.message)||String(e||"");
+if(m.charAt(0)==="{"){try{m=JSON.parse(m).error||m;}catch(x){}}
+if(lang==="ur"){
+var map=[[/not a newer|older firmware/i,"e_not_newer"],
+[/too many|rate|429|lock/i,"e_rate"],
+[/busy|already|409/i,"e_busy"],[/safe mode/i,"e_safe"],
+[/scan/i,"e_scan"],[/wrong|credential|unauthorized|401/i,"e_wrong_pw"],
+[/forbidden|403|not allowed/i,"e_forbidden"],
+[/invalid|must be|too (short|long)|required/i,"e_invalid"],
+[/500|failed|error/i,"e_server"]];
+for(var i=0;i<map.length;i++)if(map[i][0].test(m))return t("error")+t(map[i][1]);
+}
+return t("error")+m;
+}
+function humanize(x){return String(x).replace(/_/g," ");}
+function humanReason(raw){
+if(!raw)return "";
+if(I.en["rsn_"+raw])return t("rsn_"+raw);
+if(I.en["why_"+raw])return t("why_"+raw);
+if(I.en[raw])return t(raw);
+return String(raw).indexOf(" ")>=0?String(raw):humanize(raw);
+}
+function resetReasonText(raw){return raw?(I.en["rr_"+raw]?t("rr_"+raw):humanize(raw)):"—";}
+function byteLen(x){return unescape(encodeURIComponent(x)).length;}
+function vField(id,ok,msgKey){
+var el=$(id),err=$("err-"+id);
+el.classList.toggle("bad",!ok);
+if(err)err.textContent=ok?"":t(msgKey);
+return ok;
+}
+function api(method,path,body){
+var opt={method:method,headers:{"X-Requested-With":"XMLHttpRequest"}};
+if(csrf) opt.headers["X-CSRF-Token"]=csrf;
+if(body!==undefined){opt.headers["Content-Type"]="application/json";opt.body=JSON.stringify(body);}
+var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+if(ctl){opt.signal=ctl.signal;setTimeout(function(){ctl.abort();},8000);}
+return fetch(path,opt).then(function(r){
+return r.text().then(function(txt){
+var j=null,parseOk=true;
+try{j=JSON.parse(txt);}catch(e){parseOk=false;}
+if(!r.ok){
+var err=new Error((j&&j.error)||("HTTP "+r.status));
+err.status=r.status;
+if(r.status===401&&path!=="/api/login"&&path!=="/api/session"){
+csrf="";show("login");banner(t("session_expired"),"bad");
+}
+throw err;
+}
+if(!parseOk) throw new Error(t("invalid_response"));
+return j;
+});
+}).catch(function(e){
+if(e&&e.name==="AbortError") throw new Error(t("request_timeout"));
+throw e;
+});
+}
+function fail(e){banner(errText(e),"bad");}
+function retryHtml(fn){
+return '<p class="mut">'+t("load_failed")+
+'<button class="ghost" onclick="'+fn+'(this)">'+t("retry")+'</button></p>';
+}
+function show(view){
+["connecting","login","setup","main"].forEach(function(v){
+$("view-"+v).classList.toggle("hidden",v!==view);
+});
+}
+function tab(name){
+curTab=name;
+["home","wifi","settings"].forEach(function(x){
+$("tab-"+x).classList.toggle("hidden",x!==name);
+});
+var btns=document.querySelectorAll("nav button");
+for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on",btns[i].getAttribute("data-tab")===name);
+if(name==="wifi"){loadSaved();loadScan();loadClients();loadSettings();renderQr();}
+if(name==="settings"){loadLogs();loadSettings();drawGraph();}
+if(name==="home"){refresh();}
+schedulePoll();
+}
+function doLogin(btn){
+var pw=$("loginPw");
+if(!pw.value){flashBtn(btn,false);banner(t("err_login_pw"),"bad");pw.focus();return;}
+wrapBusy(btn,api("POST","/api/login",{password:pw.value})).then(function(j){
+csrf=j.csrf;show("main");banner(t("connected"),"ok");refresh();schedulePoll();
+}).catch(function(e){banner(errText(e),"bad");});
+}
+function logout(btn){wrapBusy(btn,api("POST","/api/logout",{})).then(function(){csrf="";show("login");banner(t("done_ok"),"ok");}).catch(fail);}
+var scanBusy=false;
+function renderAps(elId,j,pickFn){
+storeScan(j);
+var h="";
+(j.aps||[]).forEach(function(a){
+var auth=a.auth===0?t("open_network"):t("secured");
+var name=a.hidden?t("hidden_network"):a.ssid;
+var same=lastStatus&&a.channel===lastStatus.channel?' · '+t("same_channel"):'';
+h+='<div class="item"><span><bdi>'+esc(name)+'</bdi> <span class="mut">'+a.rssi+' dBm · ch '+a.channel+' · '+auth+same+'</span></span>'+
+(a.saved?'<span class="badge ok">✓</span>'
+:(a.hidden?'':'<button class="ghost" onclick="'+pickFn+'(this)" data-ssid="'+escAttr(a.ssid)+'">'+t(pickFn==="pickSetup"?"use_now":"add")+'</button>'))+
+'</div>';
+});
+$(elId).innerHTML=h||'<p class="mut">'+t("scan_empty")+'</p>';
+}
+function runScan(postPath,btnId,listId,ageId,pickFn){
+if(scanBusy)return Promise.resolve();
+scanBusy=true;
+var btn=$(btnId);
+setBusy(btn,true);
+$(listId).innerHTML='<p class="mut">'+t("scanning")+'</p>';
+banner(t("scanning"),"");
+var started=Date.now();
+function done(ok){scanBusy=false;setBusy(btn,false);if(ok!==undefined)flashBtn(btn,ok);}
+function pollGen(gen){
+return api("GET","/api/scan").then(function(j){
+if(gen&&j.generation<gen){
+if(Date.now()-started>15000)throw new Error(t("scan_timeout"));
+return new Promise(function(res){setTimeout(res,700);})
+.then(function(){return pollGen(gen);});
+}
+if(ageId)$(ageId).textContent=
+j.age_s<9999?(" ("+j.age_s+"s)"):"";
+if(j.state==="error")throw new Error(j.error||"scan failed");
+if(j.scanning||j.state==="running"||j.state==="queued"){
+if(Date.now()-started>15000)throw new Error(t("scan_timeout"));
+return new Promise(function(res){setTimeout(res,700);}).then(function(){return pollGen(gen);});
+}
+renderAps(listId,j,pickFn);
+banner(t("scan_found").replace("{n}",(j.aps||[]).length),"ok");
+done(true);
+});
+}
+return api("POST",postPath,{full:true}).then(function(j){
+var gen=j.generation||0;
+return new Promise(function(res){setTimeout(res,600);}).then(function(){
+return pollGen(gen);
+});
+}).catch(function(e){
+if(e.status===409||e.status===429){
+banner(e.message,"");
+return pollGen(0).catch(function(e2){done(false);fail(e2);
+$(listId).innerHTML=retryHtml(btnId==="setupScanBtn"?"setupScan":"doScan");});
+}
+done(false);fail(e);
+$(listId).innerHTML=retryHtml(btnId==="setupScanBtn"?"setupScan":"doScan");
+});
+}
+function setupScan(){return runScan("/api/setup/scan","setupScanBtn","setupAps","setupScanAge","pickSetup");}
+function loadSetupScan(){
+return api("GET","/api/scan").then(function(j){
+renderAps("setupAps",j,"pickSetup");
+}).catch(function(e){fail(e);
+$("setupAps").innerHTML=retryHtml("setupScan");});
+}
+function pickSetup(btn){flashBtn(btn,true);$("suSsid").value=btn.getAttribute("data-ssid");banner(t("picked")+btn.getAttribute("data-ssid"),"ok");$("suPw").focus();}
+function setupComplete(btn){
+var suSsid=$("suSsid").value,
+suPw=$("suPw").value,
+suAp=$("suAp").value,
+suApPw=$("suApPw").value,
+suAdmin=$("suAdmin").value;
+var checks=[
+vField("suSsid",byteLen(suSsid)>=1&&byteLen(suSsid)<=32,"err_ssid_req"),
+vField("suPw",suPw===""||(byteLen(suPw)>=8&&byteLen(suPw)<=63),"err_pw_len"),
+vField("suAp",byteLen(suAp)>=1&&byteLen(suAp)<=32,"err_ssid_req"),
+vField("suApPw",byteLen(suApPw)>=8&&byteLen(suApPw)<=63,"err_ap_pw_len"),
+vField("suAdmin",byteLen(suAdmin)>=8&&byteLen(suAdmin)<=63,"err_admin_len")];
+var errBox=$("setupErr");
+if(checks.indexOf(false)>=0){
+flashBtn(btn,false);errBox.textContent=t("err_fix");errBox.classList.remove("hidden");
+var bad=document.querySelector("#view-setup input.bad");if(bad)bad.focus();
+return;
+}
+errBox.classList.add("hidden");
+wrapBusy(btn,api("POST","/api/setup/complete",{
+uplink_ssid:$("suSsid").value,
+uplink_password:$("suPw").value,
+ap_ssid:$("suAp").value,
+ap_password:$("suApPw").value,
+admin_password:$("suAdmin").value,
+language:lang==="ur"?1:0
+})).then(function(){
+banner(t("setup_after"),"ok");show("login");
+}).catch(function(e){banner(errText(e),"bad");});
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function escAttr(s){return esc(s).replace(/"/g,"&quot;");}
+function fmtUptime(s){
+var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+return (d?d+"d ":"")+h+"h "+m+"m";
+}
+var lastStatus=null,bestRssi=null,hist=[],lastOkAt=0,failStreak=0;
+var apSsidSaved="",apPwDevice="";
+function pick(j,names){for(var i=0;i<names.length;i++)if(j[names[i]]!==undefined&&j[names[i]]!==null)return j[names[i]];return null;}
+function mbpsOf(j){var m=pick(j,["throughput_mbps"]);return m!==null?Number(m):(j.throughput_kbps||0)/1000;}
+function resetBest(btn){bestRssi=null;$("mBest").textContent="—";flashBtn(btn,true);banner(t("best_reset"),"ok");}
+function linkStr(j){
+var parts=[],phy=pick(j,["phy","phy_mode","link_phy"]),bw=pick(j,["bandwidth","bw","ht_mode","bandwidth_mhz"]);
+if(phy!==null){phy=String(phy);if(/^(11)?[abgn]$/.test(phy))phy="802.11"+phy.replace("11","");parts.push(phy);}
+if(bw!==null){bw=String(bw);if(bw==="20"||bw==="40")bw="HT"+bw;parts.push(bw);}
+else if(j.ht40!==undefined)parts.push(j.ht40?"HT40":"HT20");
+if(j.channel)parts.push("ch "+j.channel);
+return parts.join(" · ")||"—";
+}
+function updateMeter(j){
+var rssi=(typeof j.rssi==="number"&&j.rssi!==0)?j.rssi:null;
+if(rssi!==null&&(bestRssi===null||rssi>bestRssi))bestRssi=rssi;
+var mb=mbpsOf(j);
+hist.push({m:mb,r:rssi});if(hist.length>120)hist.shift();
+$("mRssi").textContent=rssi===null?"—":rssi;
+$("mUplink").textContent=j.uplink_ssid||"—";
+$("mWord").textContent=rssi===null?"":rssi>=-60?t("good"):rssi>=-70?t("ok"):rssi>=-80?t("weak"):t("very_weak");
+var g=$("mGauge");
+g.style.width=rssi===null?"0%":Math.max(0,Math.min(100,(rssi+90)*2))+"%";
+g.style.background=rssi>=-65?"var(--ok)":rssi>=-75?"var(--warn)":"var(--bad)";
+var tr=$("mTrend");
+if(rssi!==null&&hist.length>6&&hist[hist.length-6].r!==null){
+var d=rssi-hist[hist.length-6].r;
+tr.textContent=d>=2?"▲ +"+d:d<=-2?"▼ "+d:"→";
+tr.style.color=d>=2?"var(--ok)":d<=-2?"var(--bad)":"var(--mut)";
+}else tr.textContent="";
+$("mBest").textContent=bestRssi===null?"—":bestRssi+" dBm";
+var weak=pick(j,["ap_client_rssi","weakest_client_rssi","client_rssi_min","weakest_rssi","min_client_rssi"]);
+if(weak===0)weak=null;
+if(weak===null&&j.client_rssis&&j.client_rssis.length)weak=Math.min.apply(null,j.client_rssis);
+$("mWeak").textContent=weak!==null?weak+" dBm":"—";
+$("mWeakNote").textContent=weak===null&&!j.clients?t("no_clients_yet"):"";
+$("mLink").textContent=linkStr(j);
+$("mMbps").textContent=mb.toFixed(2);
+$("mLat").textContent=(j.latency_gw_ms>=0?j.latency_gw_ms:"—")+" / "+(j.latency_net_ms>=0?j.latency_net_ms:"—")+" ms";
+$("gMbps").textContent=mb.toFixed(2)+" Mbps";
+$("gRssi").textContent=rssi===null?"—":rssi+" dBm";
+var why=pick(j,["why_reason","why"]),degraded=pick(j,["degraded","is_degraded"]);
+var whyTxt;
+if(why&&typeof why==="string"){
+var mWhy=why.match(/^([a-z0-9_]+) on /)||why.match(/^searching \(([a-z0-9_]+)\)/);
+if(mWhy)whyTxt=humanReason(mWhy[1]);
+else if(/^setup:/.test(why))whyTxt=t("setup");
+else if(/^searching/.test(why))whyTxt=t("why_searching");
+else whyTxt=humanReason(why);
+}else whyTxt=j.health==="searching"?t("why_searching"):degraded?t("why_degraded"):t("why_auto");
+$("whyLine").textContent=
+t("auto_why").replace("{s}",j.uplink_ssid||"—").replace("{w}",whyTxt);
+var chips=[],score=pick(j,["score","uplink_score","quality_score"]),
+nxt=pick(j,["next_scan_s","next_check_s","next_scan_in_s"]);
+if(score!==null)chips.push('<span class="badge ok">'+esc(t("score").replace("{n}",Math.round(score)))+"</span>");
+if(degraded)chips.push('<span class="badge warn">'+esc(t("degraded"))+"</span>");
+if(nxt!==null)chips.push('<span class="badge">'+esc(t("next_check").replace("{n}",Math.max(0,Math.round(nxt))))+"</span>");
+$("whyChips").innerHTML=chips.join("");
+var adv=pick(j,["channel_advice","chan_advice"]),advTxt="";
+if(adv&&typeof adv==="string"){
+var mA;
+if(I.en["adv_"+adv])advTxt=t("adv_"+adv);
+else if(/^scan to check/.test(adv))advTxt=t("adv_scan_first");
+else if(/^no uplink yet/.test(adv))advTxt=t("adv_no_uplink");
+else if(mA=adv.match(/^ch(\d+) OK/))advTxt=t("adv_ch_ok").replace("{c}",mA[1]);
+else if(mA=adv.match(/^ch(\d+) crowded: set router to ch(\d+)/))advTxt=t("adv_ch_crowded").replace("{c}",mA[1]).replace("{b}",mA[2]);
+else if(mA=adv.match(/^router ch(\d+) overlaps neighbours: set router to ch(\d+)/))advTxt=t("adv_ch_overlap").replace("{c}",mA[1]).replace("{b}",mA[2]);
+else advTxt=adv;
+}
+$("verdict").textContent=j.brownout_this_boot?t("verdict_power"):(!j.internet_ok?t("verdict_no_net"):(j.rssi<-68?t("verdict_far"):t("verdict_good")));
+drawGraph();
+}
+function drawGraph(){
+var c=$("graph");if(!c||(curTab!=="home"&&curTab!=="settings"))return;
+var dpr=window.devicePixelRatio||1,w=c.clientWidth||640,h=130;
+if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+var x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+x.clearRect(0,0,w,h);
+x.strokeStyle="#30363d";x.fillStyle="#8b949e";x.font="11px system-ui";
+[-50,-70,-90].forEach(function(v){var y=8+( -40-v)/55*(h-24);
+x.beginPath();x.moveTo(34,y);x.lineTo(w-4,y);x.stroke();x.fillText(v,4,y+3);});
+if(hist.length<2){x.fillText("…",40,20);return;}
+var maxM=1;hist.forEach(function(p){if(p.m>maxM)maxM=p.m;});
+x.fillText(maxM.toFixed(1),4,14);
+function plot(get,color){
+x.strokeStyle=color;x.lineWidth=2;x.beginPath();var started=false;
+hist.forEach(function(p,i){
+var v=get(p);if(v===null)return;
+var px=34+(w-40)*i/119,py=v;
+if(!started){x.moveTo(px,py);started=true;}else x.lineTo(px,py);
+});x.stroke();x.lineWidth=1;
+}
+plot(function(p){return 8+(1-p.m/maxM)*(h-24);},"#2f81f7");
+plot(function(p){return p.r===null?null:8+(-40-Math.max(-95,Math.min(-40,p.r)))/55*(h-24);},"#3fb950");
+}
+function refresh(){
+return api("GET","/api/status").then(function(j){
+lastStatus=j;lastOkAt=Date.now();failStreak=0;
+$("staleBar").classList.add("hidden");
+$("view-main").classList.remove("stale");
+if(j.ap_ssid)apSsidSaved=j.ap_ssid;
+if(j.ap_password)apPwDevice=j.ap_password;
+updateMeter(j);
+$("conn").textContent=t("connected");
+$("ver").textContent=j.version||"1.3.0";
+var hb=$("stHealth");
+hb.textContent=t(j.health)||j.health;
+hb.className="badge "+(j.health==="online"?"ok":(j.health==="searching"||j.health==="setup")?"warn":"bad");
+$("stUplink").textContent=j.uplink_ssid||"—";
+$("stRssi").textContent=j.rssi||"—";
+$("stSignalWord").textContent=
+j.rssi>=-60?t("good"):j.rssi>=-70?t("ok"):j.rssi>=-80?t("weak"):t("very_weak");
+$("stChan").textContent=j.channel||"—";
+$("stNet").textContent=j.internet_ok?"✓":"✗";
+$("stLat").textContent=
+(j.latency_gw_ms>=0?j.latency_gw_ms:"—")+" ms / "+(j.latency_net_ms>=0?j.latency_net_ms:"—")+" ms";
+$("stDns").textContent=(j.dns||"—")+(j.dns2?(", "+j.dns2):"");
+$("stApIp").textContent=j.ap_ip||"—";
+$("stThroughput").textContent=mbpsOf(j).toFixed(2)+" Mbps";
+$("stNat").textContent=j.nat_ok?"✓":"✗";
+$("stDiagSta").textContent=(j.sta_ip||"—")+" / "+(j.gateway||"—");
+$("stDiagOffer").textContent=(j.dhcp_offer_ok?"✓ ":"✗ ")+(j.ap_ip||"—")+" · "+(j.dns||"—");
+$("stDiagLease").textContent=j.last_lease_ip?
+(j.last_lease_ip+(j.last_lease_host?(" ("+j.last_lease_host+")"):"")+" · "+j.last_lease_age_s+"s"):"—";
+$("safeExitBtn").classList.toggle("hidden",!j.safe_mode);
+$("stClients").textContent=j.clients;
+$("stUptime").textContent=fmtUptime(j.uptime_s);
+$("stSwitch").textContent=j.last_switch_reason?
+(humanReason(j.last_switch_reason)+" · "+j.last_switch_gap_ms+" ms · ×"+j.switch_count):"—";
+$("stPlace").textContent=
+j.rssi>=-65&&j.rssi<=-45?t("place_good"):j.rssi>-45?t("place_close"):t("place_far");
+$("sysVer").textContent=(j.version||"1.3.0")+(j.build?" ("+j.build+")":"");
+$("sysBoard").textContent=j.board||"—";
+$("sysHeap").textContent=(j.heap_free!=null?j.heap_free:"—")+" / "+(j.heap_largest!=null?j.heap_largest:"—");
+$("sysReset").textContent=resetReasonText(j.reset_reason);
+$("homeRestart").textContent=t("restart_line").replace("{r}",resetReasonText(j.reset_reason)).replace("{u}",fmtUptime(j.uptime_s||0));
+if(j.next_scan_s!=null)nextCheckAt=Date.now()+Math.max(0,j.next_scan_s)*1000;
+tickNextCheck();renderSavedLists();fetchUplinksThrottled();
+if(j.dns_changed) banner(lang==="ur"?"WiFi بدل گیا ہے۔ اگر pages نہ کھلیں تو WiFi دوبارہ جوڑیں۔":"WiFi switched. If pages do not open, reconnect WiFi.","");
+return true;
+}).catch(function(e){
+failStreak++;
+$("conn").textContent=t("reconnecting");
+if(e&&e.status===401){$("view-main").classList.remove("stale");
+$("staleBar").classList.add("hidden");}
+else if(lastStatus){
+$("view-main").classList.add("stale");
+var sb=$("staleBar");
+sb.textContent=t("stale").replace("{n}",Math.max(1,Math.round((Date.now()-lastOkAt)/1000)));
+sb.classList.remove("hidden");
+}else banner(t("reconnecting"),"bad");
+return false;
+});
+}
+
+var lastUplinks=null,scanCache={age_s:9999,at:0,bySsid:{}};
+var nextCheckAt=0,uplinksFetchAt=0,scanFetchAt=0,uplinksBusy=false,savedSig="";
+function storeScan(j){
+scanCache={age_s:(j&&j.age_s!=null?j.age_s:9999),at:Date.now(),bySsid:{}};
+((j&&j.aps)||[]).forEach(function(a){if(a.ssid&&!a.hidden)scanCache.bySsid[a.ssid]=a;});
+}
+function scanAgeS(){return scanCache.age_s>=9999?9999:Math.round(scanCache.age_s+(Date.now()-scanCache.at)/1000);}
+function curUplink(list){for(var i=0;i<list.length;i++)if(list[i].current)return list[i];return null;}
+function whyUplink(u,list){
+var cur=curUplink(list),pinId=lastUplinks?lastUplinks.pin:-1,pin=null,i;
+for(i=0;i<list.length;i++)if(list[i].id===pinId)pin=list[i];
+var curScore=lastUplinks&&lastUplinks.current_score!=null?lastUplinks.current_score:(lastStatus?lastStatus.score:0);
+if(u.current){
+if(u.pinned)return t("why_current_pinned");
+if(list.length===1)return t("why_current_only");
+for(i=0;i<list.length;i++)if(!list[i].current&&list[i].enabled&&list[i].score>curScore)return t("why_current_wait");
+return t("why_current_best");
+}
+if(!u.enabled)return t("why_disabled");
+if(pin)return t("why_pinned_other").replace("{s}",pin.ssid);
+if(!cur)return t("why_searching_wait");
+if(u.score==null||u.score<0)return t("why_not_seen");
+if(u.score>curScore)return (lastStatus&&(lastStatus.degraded||!lastStatus.internet_ok))?t("why_better_soon"):t("why_better_wait");
+if(u.success_pct!=null&&u.success_pct>=0&&u.success_pct<40&&u.samples>0)return t("why_failed_often");
+if(u.metered&&!(cur&&cur.metered))return t("why_metered_backup");
+if(u.score===curScore)return t("why_equal");
+return t("why_lower").replace("{a}",u.score).replace("{b}",curScore);
+}
+function uplinkStats(u){
+var parts=[],age=scanAgeS(),sc=scanCache.bySsid[u.ssid];
+if(u.current&&lastStatus&&lastStatus.rssi)parts.push(lastStatus.rssi+" dBm ("+t("live")+")");
+else if(sc&&age<600)parts.push(sc.rssi+" dBm ("+t("last_scan").replace("{n}",age)+")");
+else if(u.rssi&&!(u.rssi<=-90&&!u.ok&&!u.fail))parts.push(u.rssi+" dBm ("+t("last_known")+")");
+else parts.push(t("signal")+" — ("+t("not_seen")+")");
+parts.push(u.score!=null&&u.score>=0?t("score").replace("{n}",u.score):t("score").replace("{n}","—"));
+var lat=u.current&&lastStatus&&lastStatus.latency_net_ms>=0?lastStatus.latency_net_ms:u.latency_ms;
+parts.push(t("latency_lbl")+" "+(lat!=null&&lat>=0?lat+" ms":t("not_measured")));
+if(u.throughput_kbps>0)parts.push(t("speed_seen")+" "+(u.throughput_kbps/1000).toFixed(1)+" Mbps");
+var ch=(sc&&age<600&&sc.channel)?sc.channel:u.channel;
+if(ch)parts.push("ch "+ch);
+return parts.join(" · ");
+}
+function uplinkBadges(u){
+return (u.current?'<span class="badge ok">'+t("current")+'</span>':"")+
+(u.pinned?'<span class="badge warn">'+t("pinned")+'</span>':"")+
+(u.enabled?'':'<span class="badge bad">'+t("disabled")+'</span>')+
+(u.hidden?'<span class="badge">'+t("hidden_wifi")+'</span>':"")+
+(u.metered?'<span class="badge warn">'+t("metered")+'</span>':"");
+}
+function renderSavedLists(){
+if(!lastUplinks)return;
+var list=lastUplinks.uplinks||[];
+var home=list.map(function(u){
+return '<div class="item"><span><bdi>'+esc(u.ssid)+'</bdi> '+uplinkBadges(u)+
+'<div class="upStats">'+esc(uplinkStats(u))+'</div>'+
+'<div class="upWhy">'+esc(whyUplink(u,list))+'</div></span></div>';
+}).join("");
+$("homeSaved").innerHTML=home||'<p class="mut">'+t("no_saved")+'</p>';
+var sig=list.map(function(u){return [u.id,u.ssid,u.current?1:0,u.pinned?1:0,u.enabled?1:0,u.hidden?1:0,u.metered?1:0,u.priority].join(":");}).join("|")+"#"+lang;
+if(sig===savedSig){
+list.forEach(function(u){
+var st=document.querySelector('[data-upstats="'+u.id+'"]'),wy=document.querySelector('[data-upwhy="'+u.id+'"]');
+if(st)st.textContent=uplinkStats(u);
+if(wy)wy.textContent=whyUplink(u,list);
+});
+return;
+}
+savedSig=sig;
+var h=list.map(function(u){
+return '<div class="item"><span><bdi>'+esc(u.ssid)+'</bdi> '+uplinkBadges(u)+
+' <span class="mut">P'+u.priority+'</span>'+
+'<div class="upStats" data-upstats="'+u.id+'">'+esc(uplinkStats(u))+'</div>'+
+'<div class="upWhy" data-upwhy="'+u.id+'">'+esc(whyUplink(u,list))+'</div></span><span class="btns">'+
+'<button class="ghost" onclick="toggleUplink('+u.id+','+(u.enabled?0:1)+',this)">'+t(u.enabled?"disable":"enable")+'</button>'+
+'<button class="ghost" onclick="useNow('+u.id+',this)">'+t("use_now")+'</button>'+
+(u.pinned?'<button class="ghost" onclick="unpin(this)">'+t("unpin")+'</button>'
+:'<button class="ghost" onclick="pin('+u.id+',this)">'+t("pin")+'</button>')+
+'<button class="danger" onclick="forget('+u.id+',this)">'+t("forget")+'</button></span></div>';
+}).join("");
+$("savedList").innerHTML=h||'<p class="mut">'+t("no_saved")+'</p>';
+}
+function tickNextCheck(){
+var txt="";
+if(nextCheckAt){
+var left=Math.round((nextCheckAt-Date.now())/1000);
+txt=left>0?t("next_check").replace("{n}",left):t("checking_now");
+}
+["nextCheckHome","nextCheckWifi"].forEach(function(id){var el=$(id);if(el)el.textContent=txt;});
+}
+function fetchUplinksThrottled(){
+var now=Date.now();
+if(uplinksBusy||now-uplinksFetchAt<5000)return;
+if($("view-main").classList.contains("hidden"))return;
+if(curTab!=="home"&&curTab!=="wifi")return;
+uplinksBusy=true;uplinksFetchAt=now;
+api("GET","/api/uplinks").then(function(j){
+lastUplinks=j;$("sens").value=String(j.sensitivity);renderSavedLists();
+}).catch(function(e){console.warn("uplinks",e);}).then(function(){uplinksBusy=false;});
+if(now-scanFetchAt>=10000){
+scanFetchAt=now;
+api("GET","/api/scan").then(function(j){storeScan(j);renderSavedLists();}).catch(function(e){console.warn("scan",e);});
+}
+}
+function loadSaved(btn){
+api("GET","/api/uplinks").then(function(j){
+lastUplinks=j;uplinksFetchAt=Date.now();
+$("sens").value=String(j.sensitivity);
+renderSavedLists();
+if(btn){flashBtn(btn,true);okBanner();}
+}).catch(function(e){flashBtn(btn,false);fail(e);
+$("savedList").innerHTML=retryHtml("loadSaved");savedSig="";});
+}
+function useNow(i,btn){if(!confirm(t("switch_warn"))){banner(t("cancelled"),"");return;}wrapBusy(btn,api("POST","/api/uplinks/"+i+"/use",{})).then(function(){okBanner();loadSaved();refresh();}).catch(fail);}
+function pin(i,btn){wrapBusy(btn,api("POST","/api/uplinks/"+i+"/pin",{})).then(function(){okBanner();loadSaved();}).catch(fail);}
+function unpin(btn){wrapBusy(btn,api("POST","/api/uplinks/auto",{})).then(function(){okBanner();loadSaved();}).catch(fail);}
+function setAuto(btn){wrapBusy(btn,api("POST","/api/uplinks/auto",{})).then(function(){okBanner();loadSaved();}).catch(fail);}
+function forget(i,btn){if(!confirm(t("confirm_forget"))){banner(t("cancelled"),"");return;}wrapBusy(btn,api("DELETE","/api/uplinks/"+i)).then(function(){okBanner();loadSaved();}).catch(fail);}
+function toggleUplink(i,en,btn){wrapBusy(btn,api("POST","/api/uplinks/"+i+"/enable",{enabled:en})).then(function(){okBanner();loadSaved();}).catch(fail);}
+function saveSensitivity(){
+var el=$("sens");
+wrapBusy(el,api("PUT","/api/settings/portal",{sensitivity:Number(el.value)}))
+.then(function(){banner(t("saved_ok"),"ok");}).catch(function(e){fail(e);loadSaved();});
+}
+function doScan(){return runScan("/api/scan","scanBtn","scanList","scanAge","pickScan");}
+function loadScan(){
+return api("GET","/api/scan").then(function(j){
+$("scanAge").textContent=j.age_s<9999?("("+j.age_s+"s)"):"";
+renderAps("scanList",j,"pickScan");
+}).catch(function(e){fail(e);
+$("scanList").innerHTML=retryHtml("doScan");});
+}
+function pickScan(btn){flashBtn(btn,true);
+$("addSsid").value=btn.getAttribute("data-ssid");
+banner(t("picked")+btn.getAttribute("data-ssid"),"ok");
+$("addPw").focus();
+}
+function addUplink(btn){
+var ssid=$("addSsid").value,pw=$("addPw").value;
+if(byteLen(ssid)<1||byteLen(ssid)>32){flashBtn(btn,false);banner(t("err_ssid_req"),"bad");$("addSsid").focus();return;}
+if(pw!==""&&(byteLen(pw)<8||byteLen(pw)>63)){flashBtn(btn,false);banner(t("err_pw_len"),"bad");$("addPw").focus();return;}
+wrapBusy(btn,api("POST","/api/uplinks",{ssid:ssid,
+priority:Number($("addPriority").value||5),
+hidden:$("addHidden").checked?1:0,
+metered:$("addMetered").checked?1:0,
+password:pw}))
+.then(function(){banner(t("saved_ok"),"ok");loadSaved();})
+.catch(function(e){banner(errText(e),"bad");});
+}
+function loadSettings(){
+api("GET","/api/settings").then(function(j){
+$("apSsid").value=j.ap_ssid;
+$("apMax").value=String(j.max_clients);
+$("apHide").checked=!!j.hide_ssid;
+$("apHt20").checked=true;/* HT20 permanent v1.6.1 */
+$("apCountry").value=j.country;
+$("apTx").value=j.tx_power_dbm;
+$("ledMode").value=String(j.led_mode);
+apSsidSaved=j.ap_ssid||apSsidSaved;
+if(j.ap_password)apPwDevice=j.ap_password;
+renderQr();
+}).catch(fail);
+}
+function saveAp(btn){
+var ssid=$("apSsid").value,pw=$("apPw").value;
+if(byteLen(ssid)<1||byteLen(ssid)>32){flashBtn(btn,false);banner(t("err_ssid_req"),"bad");return;}
+if(pw!==""&&(byteLen(pw)<8||byteLen(pw)>63)){flashBtn(btn,false);banner(t("err_ap_pw_len"),"bad");return;}
+wrapBusy(btn,api("PUT","/api/settings/ap",{
+ap_ssid:$("apSsid").value,
+ap_password:$("apPw").value,
+max_clients:Number($("apMax").value),
+hide_ssid:$("apHide").checked?1:0,
+ht20_only:$("apHt20").checked?1:0,
+country:$("apCountry").value,
+tx_power_dbm:Number($("apTx").value)
+})).then(function(){apSsidSaved=ssid;if(pw)apPwDevice=pw;renderQr();banner(t("saved_ok"),"ok");})
+.catch(function(e){banner(errText(e),"bad");});
+}
+function saveLed(){
+var el=$("ledMode");
+wrapBusy(el,api("PUT","/api/settings/portal",{led_mode:Number(el.value)}))
+.then(function(){banner(t("saved_ok"),"ok");}).catch(function(e){fail(e);loadSettings();});
+}
+function loadClients(btn){
+api("GET","/api/clients").then(function(j){
+var h="";
+(j||[]).forEach(function(c){
+h+='<div class="item"><span><bdi>'+esc(c.host||c.mac)+'</bdi> <span class="mut">'+esc(c.ip)+' · '+c.rssi+' dBm</span></span>'+
+'<span class="btns"><button class="ghost" onclick="kickClient(\''+escAttr(c.mac)+'\',this)">'+t("kick")+'</button>'+
+'<button class="danger" onclick="blockClient(\''+escAttr(c.mac)+'\',this)">'+t("block")+'</button></span></div>';
+});
+$("clientList").innerHTML=h||'<p class="mut">—</p>';
+if(btn){flashBtn(btn,true);okBanner();}
+}).catch(function(e){flashBtn(btn,false);fail(e);
+$("clientList").innerHTML=retryHtml("loadClients");});
+api("GET","/api/blocked").then(function(j){
+var h="";
+(j||[]).forEach(function(c){
+h+='<div class="item"><span><bdi>'+esc(c.mac)+'</bdi></span>'+
+'<button class="ghost" onclick="unblockClient(\''+escAttr(c.mac)+'\',this)">'+t("unblock")+'</button></div>';
+});
+$("blockedList").innerHTML=h||'<p class="mut">—</p>';
+}).catch(function(e){fail(e);
+$("blockedList").innerHTML=retryHtml("loadClients");});
+}
+function kickClient(mac,btn){wrapBusy(btn,api("POST","/api/clients/"+mac+"/kick",{})).then(function(){okBanner();loadClients();}).catch(fail);}
+function blockClient(mac,btn){wrapBusy(btn,api("POST","/api/clients/"+mac+"/block",{})).then(function(){okBanner();loadClients();}).catch(fail);}
+function unblockClient(mac,btn){wrapBusy(btn,api("POST","/api/clients/"+mac+"/unblock",{})).then(function(){okBanner();loadClients();}).catch(fail);}
+function antennaTest(btn){
+$("antResult").textContent=t("testing");
+setBusy(btn,true);
+api("POST","/api/tests/antenna/start",{}).then(function(){
+var iv=setInterval(function(){
+api("GET","/api/tests/antenna").then(function(j){
+if(!j.running){
+clearInterval(iv);setBusy(btn,false);
+var r=(j.runs||[])[0];
+if(r){flashBtn(btn,true);banner(t("done_ok"),"ok");}
+$("antResult").textContent=r?
+t("ant_result").replace("{r}",r.rssi_avg).replace("{mn}",r.rssi_min)
+.replace("{mx}",r.rssi_max).replace("{p}",r.ping_avg_ms).replace("{l}",r.ping_loss_pct):"—";
+}
+}).catch(function(e){clearInterval(iv);setBusy(btn,false);fail(e);});
+},2000);
+setTimeout(function(){if(btn.disabled){clearInterval(iv);setBusy(btn,false);flashBtn(btn,false);
+$("antResult").textContent=t("ant_timeout");banner(t("ant_timeout"),"bad");}},90000);
+}).catch(function(e){setBusy(btn,false);flashBtn(btn,false);fail(e);});
+}
+function otaUpload(btn){
+var f=$("otaFile").files[0];
+if(!f){flashBtn(btn,false);banner(t("err_fix"),"bad");return;}
+setBusy(btn,true);banner(t("working"),"");
+var xhr=new XMLHttpRequest();
+var prog=$("otaProg");
+prog.classList.remove("hidden");
+xhr.upload.onprogress=function(e){
+if(e.lengthComputable)prog.value=Math.round(e.loaded*100/e.total);
+};
+xhr.onload=function(){
+setBusy(btn,false);prog.classList.add("hidden");
+if(xhr.status===200){flashBtn(btn,true);
+var j={};try{j=JSON.parse(xhr.responseText);}catch(e){}
+if(confirm((lang==="ur"?"Update تیار ہے: ":"Update ready: ")+(j.new_version||"")+
+" ("+(j.size||0)+" bytes)\nSHA256: "+(j.sha256||"")+"\n"+
+(lang==="ur"?"ابھی restart کر کے لگائیں؟":"Restart and install now?"))){
+var curPw=prompt(t("current_pw_prompt")); if(curPw===null){banner(t("cancelled"),"");return;}
+wrapBusy(btn,api("POST","/api/ota/confirm-reboot",{sha256:j.sha256||"",current_password:curPw})).then(function(){
+banner(t("reconnecting"),"ok");
+}).catch(fail);
+}else banner(t("cancelled"),"");
+}else{flashBtn(btn,false);banner(errText({message:xhr.responseText}),"bad");}
+};
+xhr.onerror=function(){setBusy(btn,false);flashBtn(btn,false);prog.classList.add("hidden");banner(t("error")+"upload","bad");};
+xhr.timeout=180000;
+xhr.ontimeout=function(){setBusy(btn,false);flashBtn(btn,false);prog.classList.add("hidden");banner(t("request_timeout"),"bad");};
+xhr.open("POST","/api/ota/upload");
+xhr.setRequestHeader("Content-Type","application/octet-stream");
+xhr.setRequestHeader("X-Requested-With","XMLHttpRequest");
+if(csrf)xhr.setRequestHeader("X-CSRF-Token",csrf);
+xhr.send(f);
+}
+function exportCfg(btn){
+wrapBusy(btn,api("POST","/api/config/export",{})).then(function(j){
+var blob=new Blob([JSON.stringify(j,null,2)],{type:"application/json"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="repeater-config.json";a.click();
+banner(t("saved_ok")+" ("+(j.uplink_count||0)+" WiFi)","ok");
+}).catch(fail);
+}
+function importCfg(input){
+var f=input.files[0];input.value="";if(!f)return;
+banner(t("working"),"");
+f.text().then(function(txt){
+var j;try{j=JSON.parse(txt);}catch(e){banner(t("error")+"JSON","bad");return;}
+api("POST","/api/config/import",j).then(function(r){
+banner(t("saved_ok")+" imported="+(r.imported||0)+" skipped="+(r.skipped||0),"ok");refresh();})
+.catch(fail);
+}).catch(fail);
+}
+function loadLogs(btn){
+wrapBusy(btn,api("GET","/api/logs")).then(function(j){
+var h="";
+(j||[]).slice().reverse().forEach(function(e){
+var label=I.en["lg_"+e.code]?t("lg_"+e.code):humanize(e.code||"");
+var detail=String(e.detail||"").replace(/\((\w+)\)/g,function(m,r){
+return I.en["rsn_"+r]?"("+t("rsn_"+r)+")":m;});
+h+='<div class="row"><span><b>'+esc(label)+'</b> <span class="mut">'+esc(detail)+'</span></span><span class="mut">'+fmtUptime(e.uptime_s)+'</span></div>';
+});
+$("logList").innerHTML=h||'<p class="mut">—</p>';
+if(btn)okBanner();
+}).catch(function(e){fail(e);
+$("logList").innerHTML=retryHtml("loadLogs");});
+}
+function clearLogs(btn){wrapBusy(btn,api("DELETE","/api/logs")).then(function(){okBanner();loadLogs();}).catch(fail);}
+function safeExit(btn){wrapBusy(btn,api("POST","/api/system/safe-mode/exit",{})).then(function(){banner(t("reconnecting"),"");}).catch(fail);}
+function changeAdmin(btn){
+var np=$("newAdmin").value;
+if(byteLen(np)<8||byteLen(np)>63){flashBtn(btn,false);banner(t("err_admin_len"),"bad");return;}
+var curPw=prompt(t("current_pw_prompt")); if(curPw===null){banner(t("cancelled"),"");return;}
+wrapBusy(btn,api("POST","/api/password",{current_password:curPw,new_password:np}))
+.then(function(){banner(t("saved_ok"),"ok");})
+.catch(function(e){banner(errText(e),"bad");});
+}
+function restart(btn){if(!confirm(t("confirm_restart"))){banner(t("cancelled"),"");return;}wrapBusy(btn,api("POST","/api/system/restart",{})).then(function(){banner(t("reconnecting"),"");}).catch(fail);}
+function factoryReset(btn){
+var v=prompt(t("confirm_factory"));
+if(v==="RESET"){
+var curPw=prompt(t("current_pw_prompt")); if(curPw===null){banner(t("cancelled"),"");return;}
+wrapBusy(btn,api("POST","/api/factory-reset",{confirm:"RESET",erase_all:true,current_password:curPw}))
+.then(function(){banner(t("reconnecting"),"");}).catch(fail);
+}else if(v!==null)banner(t("cancelled"),"");
+}
+/*QR byte-mode, ECC M, versions 1-7, mask 0. Browser-side only.*/
+function qrMatrix(text){
+var raw=unescape(encodeURIComponent(text)),bytes=[],i,j;
+for(i=0;i<raw.length;i++)bytes.push(raw.charCodeAt(i));
+var T=[[26,10,1],[44,16,1],[70,26,1],[100,18,2],[134,24,2],[172,16,4],[196,18,4]],ver=0;
+for(i=0;i<7;i++)if(bytes.length<=T[i][0]-T[i][1]*T[i][2]-2){ver=i+1;break;}
+if(!ver)return null;
+var total=T[ver-1][0],ecc=T[ver-1][1],nb=T[ver-1][2],dcw=total-ecc*nb,bits=[];
+function push(v,n){for(var k=n-1;k>=0;k--)bits.push((v>>>k)&1);}
+push(4,4);push(bytes.length,8);
+bytes.forEach(function(b){push(b,8);});
+var cap=dcw*8;push(0,Math.min(4,cap-bits.length));
+while(bits.length%8)bits.push(0);
+var data=[];for(i=0;i<bits.length;i+=8){var b=0;for(j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+for(i=0;data.length<dcw;i++)data.push(i%2?0x11:0xEC);
+var EXP=[],LOG=[],x=1;
+for(i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D;}
+function mul(a,b){return a&&b?EXP[(LOG[a]+LOG[b])%255]:0;}
+var div=[];for(i=0;i<ecc-1;i++)div.push(0);div.push(1);
+var root=1;
+for(i=0;i<ecc;i++){for(j=0;j<div.length;j++){div[j]=mul(div[j],root);if(j+1<div.length)div[j]^=div[j+1];}root=mul(root,2);}
+function remainder(d){var r=[];for(var k=0;k<ecc;k++)r.push(0);
+d.forEach(function(b){var f=b^r.shift();r.push(0);
+div.forEach(function(c,k){r[k]^=mul(c,f);});});return r;}
+var blocks=[],shortLen=Math.floor(total/nb),longNb=total%nb,k=0;
+for(i=0;i<nb;i++){var dl=shortLen-ecc+(i>=nb-longNb?1:0);
+var blk=data.slice(k,k+dl);k+=dl;blocks.push({d:blk,e:remainder(blk)});}
+var out=[];for(i=0;i<shortLen-ecc+1;i++)blocks.forEach(function(b){if(i<b.d.length)out.push(b.d[i]);});
+for(i=0;i<ecc;i++)blocks.forEach(function(b){out.push(b.e[i]);});
+var size=ver*4+17,m=[],fn=[];
+for(i=0;i<size;i++){m.push(new Array(size).fill(0));fn.push(new Array(size).fill(false));}
+function set(px,py,v){if(px>=0&&px<size&&py>=0&&py<size){m[py][px]=v?1:0;fn[py][px]=true;}}
+function bit(v,n){return ((v>>>n)&1)!==0;}
+for(i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+[[3,3],[size-4,3],[3,size-4]].forEach(function(c){
+for(var dy=-4;dy<=3;dy++)for(var dx=-4;dx<=3;dx++){
+var dist=Math.max(Math.abs(dx),Math.abs(dy));
+set(c[0]+dx,c[1]+dy,dist!==2&&dist!==4);}});
+var centers=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38]][ver-1];
+centers.forEach(function(cy){centers.forEach(function(cx){
+if(!((cx===6&&cy===6)||(cx===6&&cy===size-7)||(cx===size-7&&cy===6)))
+for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)
+set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);});});
+function formatBits(){
+var rem=0;for(var n=0;n<10;n++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
+var fb=((0<<10)|rem)^0x5412;
+for(n=0;n<=5;n++)set(8,n,bit(fb,n));
+set(8,7,bit(fb,6));set(8,8,bit(fb,7));set(7,8,bit(fb,8));
+for(n=9;n<15;n++)set(14-n,8,bit(fb,n));
+for(n=0;n<8;n++)set(size-1-n,8,bit(fb,n));
+for(n=8;n<15;n++)set(8,size-15+n,bit(fb,n));
+set(8,size-8,1);}
+formatBits();
+if(ver>=7){var vrem=ver;for(i=0;i<12;i++)vrem=(vrem<<1)^(((vrem>>>11)&1)*0x1F25);
+var vb=(ver<<12)|vrem;
+for(i=0;i<18;i++){set(size-11+i%3,Math.floor(i/3),bit(vb,i));
+set(Math.floor(i/3),size-11+i%3,bit(vb,i));}}
+var stream=[];out.forEach(function(b){for(var n=7;n>=0;n--)stream.push((b>>>n)&1);});
+for(i=0;i<[0,7,7,7,7,7,0][ver-1];i++)stream.push(0);
+var idx=0;
+for(var right=size-1;right>=1;right-=2){
+if(right===6)right=5;
+for(var vert=0;vert<size;vert++)for(j=0;j<2;j++){
+var px=right-j,up=((right+1)&2)===0,py=up?size-1-vert:vert;
+if(!fn[py][px]){var bv=idx<stream.length?stream[idx++]:0;
+if((px+py)%2===0)bv^=1;m[py][px]=bv;}}}
+return m;
+}
+/*/QR*/
+function qrEsc(x){return String(x).replace(/([\\;,:"])/g,"\\$1");}
+function renderQr(){
+var c=$("qrCanvas");if(!c)return;
+var ssidEl=$("apSsid");
+var ssid=(ssidEl&&ssidEl.value)||apSsidSaved||"";
+var pw=($("qrPw")||{}).value||
+($("apPw")||{}).value||apPwDevice||"";
+var note=$("qrNote"),txt=$("qrText");
+if(!ssid){note.textContent="—";txt.textContent="";return;}
+var payload=pw?"WIFI:T:WPA;S:"+qrEsc(ssid)+";P:"+qrEsc(pw)+";;"
+:"WIFI:S:"+qrEsc(ssid)+";;";
+var m=qrMatrix(payload),x=c.getContext("2d");
+if(!m){x.clearRect(0,0,c.width,c.height);note.textContent=t("qr_too_long");}
+else{
+var scale=Math.max(2,Math.floor(232/(m.length+8))),dim=(m.length+8)*scale;
+c.width=dim;c.height=dim;
+x.fillStyle="#fff";x.fillRect(0,0,dim,dim);x.fillStyle="#000";
+m.forEach(function(row,ry){row.forEach(function(v,rx){
+if(v)x.fillRect((rx+4)*scale,(ry+4)*scale,scale,scale);});});
+note.textContent=t(pw?"qr_with_pw":"qr_no_pw");
+}
+txt.textContent=pw?"WIFI:T:WPA;S:"+qrEsc(ssid)+";P:••••••;;":payload;
+}
+var diagText="";
+function diagMsg(msg,kind){
+var el=$("diagMsg");el.textContent=msg;
+el.style.color=kind==="ok"?"var(--ok)":kind==="bad"?"var(--bad)":"var(--mut)";
+}
+function fetchDiag(){
+var opt={method:"GET",headers:{"X-Requested-With":"XMLHttpRequest"},credentials:"same-origin"};
+if(csrf)opt.headers["X-CSRF-Token"]=csrf;
+var ctl=(typeof AbortController!=="undefined")?new AbortController():null,timer=null;
+if(ctl){opt.signal=ctl.signal;timer=setTimeout(function(){ctl.abort();},15000);}
+return fetch("/api/diag",opt).then(function(r){
+if(timer)clearTimeout(timer);
+return r.text().then(function(txt){
+if(!r.ok){var e=new Error(txt&&txt.length<200?txt:("HTTP "+r.status));e.status=r.status;throw e;}
+if(!txt||!txt.replace(/\s/g,""))throw new Error(t("diag_empty"));
+diagText=txt;return txt;
+});
+}).catch(function(e){
+if(timer)clearTimeout(timer);
+if(e&&e.name==="AbortError")throw new Error(t("request_timeout"));
+throw e;
+});
+}
+function copyFallback(txt){
+var ta=document.createElement("textarea");
+ta.value=txt;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";
+document.body.appendChild(ta);
+ta.focus();ta.select();
+try{ta.setSelectionRange(0,txt.length);}catch(e){}
+var ok=false;
+try{ok=document.execCommand("copy");}catch(e){ok=false;}
+document.body.removeChild(ta);
+return ok;
+}
+function copyDiag(btn){
+diagMsg(t("diag_copying"),"");
+$("diagDl").classList.add("hidden");
+wrapBusy(btn,fetchDiag().then(function(txt){
+function copied(){diagMsg(t("diag_copied"),"ok");banner(t("diag_copied"),"ok");}
+function copyFailed(){
+$("diagDl").classList.remove("hidden");
+diagMsg(t("diag_copy_failed"),"bad");banner(t("diag_copy_failed"),"bad");
+throw new Error(t("diag_copy_failed"));
+}
+if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+return navigator.clipboard.writeText(txt).then(copied,function(){
+if(copyFallback(txt))copied();else copyFailed();
+});
+}
+if(copyFallback(txt)){copied();return;}
+copyFailed();
+})).catch(function(e){
+$("diagDl").classList.remove("hidden");
+var m=(e&&e.status===401)?t("diag_login"):t("diag_fetch_failed")+((e&&e.message)||e);
+if(e&&e.message===t("diag_copy_failed"))m=t("diag_copy_failed");
+diagMsg(m,"bad");banner(m,"bad");
+});
+}
+function downloadDiag(btn){
+flashBtn(btn,true);
+if(diagText){
+var blob=new Blob([diagText],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="repeater-log.txt";
+document.body.appendChild(a);a.click();document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+diagMsg(t("done_ok"),"ok");banner(t("done_ok"),"ok");
+}else{
+var a2=document.createElement("a");
+a2.href="/api/diag";a2.download="repeater-log.txt";
+a2.target="_blank";a2.rel="noopener";
+document.body.appendChild(a2);a2.click();document.body.removeChild(a2);
+diagMsg(t("diag_download")+"…","");
+}
+}
+applyLang();
+var setupArmTimer=null;
+function updateSetupArm(j){
+var el=$("setupArm");
+if(!el)return;
+if(j&&j.setup){
+el.classList.remove("hidden");
+el.textContent=j.setup_armed
+? t("setup_armed_left").replace("{s}",j.setup_remaining_s)
+: t("setup_not_armed");
+el.className="banner "+(j.setup_armed?"ok":"bad");
+}else el.classList.add("hidden");
+}
+function bootRetry(btn){wrapBusy(btn,bootSession(0)).catch(function(e){banner(String(e&&e.message||e),false);});}
+function bootSession(tries){
+show("connecting");
+$("connectMsg").textContent=t("connecting");
+return api("GET","/api/session").then(function(j){
+$("ver").textContent=j.version||"1.3.0";
+if(!localStorage.getItem("lang")&&j.language===1){lang="ur";applyLang();}
+if(j.setup===true){
+show("setup");updateSetupArm(j);setupScan();
+if(setupArmTimer)clearInterval(setupArmTimer);
+setupArmTimer=setInterval(function(){
+api("GET","/api/session").then(updateSetupArm).catch(function(e){$("setupArm").textContent=errText(e);});
+},5000);
+}
+else if(j.authenticated){csrf=j.csrf;show("main");refresh();}
+else show("login");
+}).catch(function(e){
+show("connecting");
+$("connectMsg").textContent=
+errText(e)+" — "+t("reconnecting");
+banner(errText(e),"bad");
+setTimeout(function(){bootSession(tries+1);},2000);
+throw e;
+});
+}
+bootSession(0);renderQr();
+var pollTimer=null;
+function schedulePoll(){
+clearTimeout(pollTimer);
+var mainUp=!$("view-main").classList.contains("hidden");
+var d=(!mainUp||document.hidden)?3000:
+curTab==="home"?(failStreak?Math.min(2000*Math.pow(2,failStreak),5000):2000):3000;
+pollTimer=setTimeout(function(){
+if(mainUp&&!document.hidden)refresh().then(schedulePoll,schedulePoll);
+else schedulePoll();
+},d);
+}
+document.addEventListener("visibilitychange",function(){
+if(!document.hidden){refresh();schedulePoll();}
+});
+setInterval(function(){
+tickNextCheck();
+var sb=$("staleBar");
+if(sb&&!sb.classList.contains("hidden")&&lastOkAt)
+sb.textContent=t("stale").replace("{n}",Math.max(1,Math.round((Date.now()-lastOkAt)/1000)));
+},1000);
+schedulePoll();
+</script>
+</body>
+</html>
